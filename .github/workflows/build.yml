@@ -1,0 +1,58 @@
+name: Build et publication
+
+on:
+  schedule:
+    # Toutes les 2 heures de 5 h à 21 h UTC (6 h à 22 h à Paris en hiver).
+    - cron: "0 5-21/2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: build-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # Fichiers /jour/ des 30 derniers jours (déjà extraits), dernier flux
+      # instantané valide et référentiel des communes : rien n'est retéléchargé
+      # d'un build à l'autre, sauf le nouveau jour.
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: carburants-${{ github.run_id }}
+          restore-keys: carburants-
+
+      - name: Build
+        run: python3 build.py
+
+      - name: Tests
+        run: python3 -m unittest
+
+      - name: Commit des données
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if ! git diff --cached --quiet; then
+            git commit -m "Données du $(TZ=Europe/Paris date +%F)"
+            git push
+          fi
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deploiement
+        uses: actions/deploy-pages@v4

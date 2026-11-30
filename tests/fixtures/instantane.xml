@@ -1,0 +1,732 @@
+<?xml version="1.0" encoding="ISO-8859-1" standalone="yes"?>
+<pdv_liste>
+  <pdv id="92242003" latitude="4882100" longitude="231200" cp="92242" pop="R">
+    <adresse>12 Avenue Pierre Brossolette</adresse>
+    <ville>MALAKOFF</ville>
+    <horaires automate-24-24="">
+      <jour id="1" nom="Lundi" ferme=""/>
+      <jour id="2" nom="Mardi" ferme=""/>
+      <jour id="3" nom="Mercredi" ferme=""/>
+      <jour id="4" nom="Jeudi" ferme=""/>
+      <jour id="5" nom="Vendredi" ferme=""/>
+      <jour id="6" nom="Samedi" ferme=""/>
+      <jour id="7" nom="Dimanche" ferme=""/>
+    </horaires>
+    <services/>
+    <prix nom="Gazole" id="1" maj="2026-11-30 00:01:00" valeur="2.220"/>
+    <prix nom="E85" id="3" maj="2026-11-30 00:01:00" valeur="0.944"/>
+    <prix nom="E10" id="5" maj="2026-11-30 00:01:00" valeur="1.990"/>
+    <prix nom="SP98" id="6" maj="2026-11-30 00:01:00" valeur="1.990"/>
+  </pdv>
+  <pdv id="76371001" latitude="4991000" longitude="107700" cp="76371" pop="R">
+    <adresse>Centre Commercial Le Belvédère</adresse>
+    <ville>DIEPPE</ville>
+    <horaires automate-24-24="1">
+      <jour id="1" nom="Lundi" ferme=""/>
+      <jour id="2" nom="Mardi" ferme=""/>
+      <jour id="3" nom="Mercredi" ferme=""/>
+      <jour id="4" nom="Jeudi" ferme=""/>
+      <jour id="5" nom="Vendredi" ferme=""/>
+      <jour id="6" nom="Samedi" ferme=""/>
+      <jour id="7" nom="Dimanche" ferme=""/>
+    </horaires>
+    <services>
+      <service>Lavage manuel</service>
+      <service>DAB (Distributeur automatique de billets)</service>
+      <service>Vente de gaz domestique (Butane, Propane)</service>
+      <service>Station de gonflage</service>
+      <service>Services réparation / entretien</service>
+      <service>Bar</service>
+      <service>Boutique alimentaire</service>
+      <service>Boutique non alimentaire</service>
+      <service>Restauration à emporter</service>
+      <service>Restauration sur place</service>
+      <service>Toilettes publiques</service>
+      <service>Lavage automatique</service>
+      <service>Relais colis</service>
+      <service>Vente de fioul domestique</service>
+      <service>Automate CB 24/24</service>
+    </services>
+    <prix nom="Gazole" id="1" maj="2026-11-26 12:25:58" valeur="1.946"/>
+    <prix nom="E85" id="3" maj="2026-11-28 08:57:02" valeur="0.759"/>
+    <prix nom="GPLc" id="4" maj="2026-11-03 08:02:46" valeur="1.025"/>
+    <prix nom="E10" id="5" maj="2026-11-27 07:31:54" valeur="1.831"/>
+    <prix nom="SP98" id="6" maj="2026-11-28 07:45:00" valeur="1.929"/>
+  </pdv>
+  <pdv id="49000004" latitude="4748500" longitude="-54800" cp="49100" pop="R">
+    <adresse>17 Quai Félix Faure</adresse>
+    <ville>Angers</ville>
+    <horaires automate-24-24="1">
+      <jour id="1" nom="Lundi" ferme="">
+        <horaire ouverture="08.00" fermeture="12.00"/>
+        <horaire ouverture="14.00" fermeture="18.00"/>
+      </jour>
+      <jour id="2" nom="Mardi" ferme="">
+        <horaire ouverture="08.00" fermeture="12.00"/>
+        <horaire ouverture="14.00" fermeture="18.00"/>
+      </jour>
+      <jour id="3" nom="Mercredi" ferme="">
+        <horaire ouverture="08.00" fermeture="12.00"/>
+        <horaire ouverture="14.00" fermeture="18.00"/>
+      </jour>
+      <jour id="4" nom="Jeudi" ferme="">
+        <horaire ouverture="08.00" fermeture="12.00"/>
+        <horaire ouverture="14.00" fermeture="18.00"/>
+      </jour>
+      <jour id="5" nom="Vendredi" ferme="">
+        <horaire ouverture="08.00" fermeture="12.00"/>
+        <horaire ouverture="14.00" fermeture="18.00"/>
+      </jour>
+      <jour id="6" nom="Samedi" ferme="">
+        <horaire ouverture="08.00" fermeture="12.00"/>
+      </jour>
+      <jour id="7" nom="Dimanche" ferme="1"/>
+    </horaires>
+    <services>
+      <service>Boutique non alimentaire</service>
+      <service>Carburant additivé</service>
+      <service>Lavage automatique</service>
+      <service>Station de gonflage</service>
+      <service>Services réparation / entretien</service>
+      <service>Piste poids lourds</service>
+      <service>Automate CB 24/24</service>
+    </services>
+    <prix nom="Gazole" id="1" maj="2026-11-28 07:58:22" valeur="2.072"/>
+    <prix nom="E85" id="3" maj="2026-11-28 07:58:22" valeur="0.915"/>
+  </pdv>
+  <pdv id="75015025" latitude="4885200" longitude="229000" cp="75015" pop="R">
+    <adresse>34 BOULEVARD DE GRENELLE</adresse>
+    <ville>PARIS</ville>
+    <horaires automate-24-24="">
+      <jour id="1" nom="Lundi" ferme=""/>
+      <jour id="2" nom="Mardi" ferme=""/>
+      <jour id="3" nom="Mercredi" ferme=""/>
+      <jour id="4" nom="Jeudi" ferme=""/>
+      <jour id="5" nom="Vendredi" ferme=""/>
+      <jour id="6" nom="Samedi" ferme=""/>
+      <jour id="7" nom="Dimanche" ferme=""/>
+    </horaires>
+    <services>
+      <service>Boutique alimentaire</service>
+      <service>Boutique non alimentaire</service>
+      <service>Carburant additivé</service>
+      <service>Lavage manuel</service>
+      <service>Lavage automatique</service>
+      <service>Station de gonflage</service>
+      <service>Wifi</service>
+    </services>
+    <prix nom="Gazole" id="1" maj="2026-11-30 00:01:00" valeur="2.230"/>
+  </pdv>
+  <pdv id="49000012" latitude="4745400" longitude="-55400" cp="49000" pop="R">
+    <adresse>170 RUE LETANDUERE</adresse>
+    <ville>ANGERS</ville>
+    <horaires automate-24-24="1">
+      <jour id="1" nom="Lundi" ferme="">
+        <horaire ouverture="07.00" fermeture="21.00"/>
+      </jour>
+      <jour id="2" nom="Mardi" ferme="">
+        <horaire ouverture="07.00" fermeture="21.00"/>
+      </jour>
+      <jour id="3" nom="Mercredi" ferme="">
+        <horaire ouverture="07.00" fermeture="21.00"/>
+      </jour>
+      <jour id="4" nom="Jeudi" ferme="">
+        <horaire ouverture="07.00" fermeture="21.00"/>
+      </jour>
+      <jour id="5" nom="Vendredi" ferme="">
+        <horaire ouverture="07.00" fermeture="21.00"/>
+      </jour>
+      <jour id="6" nom="Samedi" ferme="">
+        <horaire ouverture="08.00" fermeture="20.00"/>
+      </jour>
+      <jour id="7" nom="Dimanche" ferme="">
+        <horaire ouverture="08.00" fermeture="20.00"/>
+      </jour>
+    </horaires>
+    <services>
+      <service>Boutique non alimentaire</service>
+      <service>Boutique alimentaire</service>
+      <service>Carburant additivé</service>
+      <service>Lavage automatique</service>
+      <service>Station de gonflage</service>
+      <service>Vente de gaz domestique (Butane, Propane)</service>
+      <service>Automate CB 24/24</service>
+      <service>Lavage manuel</service>
+    </services>
+    <prix nom="Gazole" id="1" maj="2026-11-30 00:01:00" valeur="1.923"/>
+    <prix nom="E85" id="3" maj="2026-11-30 00:01:00" valeur="0.889"/>
+  </pdv>
+  <pdv id="49000015" latitude="4745500" longitude="-53400" cp="49000" pop="R">
+    <adresse>55 Boulevard Jacques Millot</adresse>
+    <ville>ANGERS</ville>
+    <horaires automate-24-24="1">
+      <jour id="1" nom="Lundi" ferme=""/>
+      <jour id="2" nom="Mardi" ferme=""/>
+      <jour id="3" nom="Mercredi" ferme=""/>
+      <jour id="4" nom="Jeudi" ferme=""/>
+      <jour id="5" nom="Vendredi" ferme=""/>
+      <jour id="6" nom="Samedi" ferme=""/>
+      <jour id="7" nom="Dimanche" ferme=""/>
+    </horaires>
+    <services>
+      <service>Automate CB 24/24</service>
+      <service>Restauration à emporter</service>
+      <service>Restauration sur place</service>
+      <service>DAB (Distributeur automatique de billets)</service>
+      <service>Bar</service>
+      <service>Boutique alimentaire</service>
+      <service>Laverie</service>
+      <service>Relais colis</service>
+      <service>Station de gonflage</service>
+      <service>Vente de gaz domestique (Butane, Propane)</service>
+    </services>
+    <prix nom="Gazole" id="1" maj="2026-11-30 07:48:10" valeur="1.999"/>
+    <prix nom="E85" id="3" maj="2026-11-18 08:19:08" valeur="0.858"/>
+    <prix nom="E10" id="5" maj="2026-11-30 07:48:10" valeur="1.869"/>
+  </pdv>
+  <pdv id="49800002" latitude="4746273.129595" longitude="-40783.444519358" cp="49800" pop="R">
+    <adresse>ZA de la Perriere</adresse>
+    <ville>Brain-sur-l'Authion</ville>
+    <horaires automate-24-24="1">
+      <jour id="1" nom="Lundi" ferme=""/>
+      <jour id="2" nom="Mardi" ferme=""/>
+      <jour id="3" nom="Mercredi" ferme=""/>
+      <jour id="4" nom="Jeudi" ferme=""/>
+      <jour id="5" nom="Vendredi" ferme=""/>
+      <jour id="6" nom="Samedi" ferme=""/>
+      <jour id="7" nom="Dimanche" ferme=""/>
+    </horaires>
+    <services>
+      <service>DAB (Distributeur automatique de billets)</service>
+      <service>Automate CB 24/24</service>
+      <service>Lavage automatique</service>
+      <service>Lavage manuel</service>
+      <service>Laverie</service>
+      <service>Piste poids lourds</service>
+      <service>Station de gonflage</service>
+    </services>
+    <prix nom="Gazole" id="1" maj="2026-11-30 10:02:01" valeur="1.969"/>
+    <prix nom="E85" id="3" maj="2026-11-25 10:51:00" valeur="0.849"/>
+    <prix nom="E10" id="5" maj="2026-11-30 10:02:01" valeur="1.869"/>
+    <prix nom="SP98" id="6" maj="2026-11-30 10:02:01" valeur="1.989"/>
+  </pdv>
+  <pdv id="49800006" latitude="4745211.42" longitude="-46839.08" cp="49800" pop="R">
+    <adresse>80 rue de la gare</adresse>
+    <ville>Trélazé</ville>
+    <services/>
+    <prix nom="Gazole" id="1" maj="2026-11-25 09:20:59" valeur="2.049"/>
+    <prix nom="E10" id="5" maj="2026-11-30 09:22:47" valeur="1.869"/>
+    <prix nom="SP98" id="6" maj="2026-11-27 09:13:04" valeur="1.999"/>
+  </pdv>
+  <pdv id="49100003" latitude="4748300" longitude="-52700" cp="49100" pop="R">
+    <adresse>BD HENRI DUNANT</adresse>
+    <ville>ANGERS</ville>
+    <horaires automate-24-24="1">
+      <jour id="1" nom="Lundi" ferme="">
+        <horaire ouverture="06.30" fermeture="20.50"/>
+      </jour>
+      <jour id="2" nom="Mardi" ferme="">
+        <horaire ouverture="06.30" fermeture="20.50"/>
+      </jour>
+      <jour id="3" nom="Mercredi" ferme="">
+        <horaire ouverture="06.30" fermeture="20.50"/>
+      </jour>
+      <jour id="4" nom="Jeudi" ferme="">
+        <horaire ouverture="06.30" fermeture="20.50"/>
+      </jour>
+      <jour id="5" nom="Vendredi" ferme="">
+        <horaire ouverture="06.30" fermeture="20.50"/>
+      </jour>
+      <jour id="6" nom="Samedi" ferme="">
+        <horaire ouverture="08.00" fermeture="19.50"/>
+      </jour>
+      <jour id="7" nom="Dimanche" ferme="">
+        <horaire ouverture="08.00" fermeture="19.50"/>
+      </jour>
+    </horaires>
+    <services>
+      <service>Automate CB 24/24</service>
+      <service>Lavage automatique</service>
+      <service>Boutique alimentaire</service>
+      <service>Station de gonflage</service>
+      <service>Vente de gaz domestique (Butane, Propane)</service>
+      <service>Wifi</service>
+      <service>Boutique non alimentaire</service>
+      <service>Relais colis</service>
+    </services>
+    <prix nom="Gazole" id="1" maj="2026-11-30 00:01:00" valeur="2.064"/>
+    <prix nom="E85" id="3" maj="2026-11-30 00:01:00" valeur="0.906"/>
+    <prix nom="E10" id="5" maj="2026-11-30 00:01:00" valeur="1.945"/>
+    <prix nom="SP98" id="6" maj="2026-11-30 07:21:45" valeur="1.990"/>
+  </pdv>
+  <pdv id="75015030" latitude="4883400" longitude="228500" cp="75015" pop="R">
+    <adresse>1 QUATER BOULEVARD VICTOR</adresse>
+    <ville>PARIS</ville>
+    <horaires automate-24-24="1">
+      <jour id="1" nom="Lundi" ferme="">
+        <horaire ouverture="00.00" fermeture="00.00"/>
+      </jour>
+      <jour id="2" nom="Mardi" ferme="">
+        <horaire ouverture="00.00" fermeture="00.00"/>
+      </jour>
+      <jour id="3" nom="Mercredi" ferme="">
+        <horaire ouverture="00.00" fermeture="00.00"/>
+      </jour>
+      <jour id="4" nom="Jeudi" ferme="">
+        <horaire ouverture="00.00" fermeture="00.00"/>
+      </jour>
+      <jour id="5" nom="Vendredi" ferme="">
+        <horaire ouverture="00.00" fermeture="00.00"/>
+      </jour>
+      <jour id="6" nom="Samedi" ferme="">
+        <horaire ouverture="00.00" fermeture="00.00"/>
+      </jour>
+      <jour id="7" nom="Dimanche" ferme="">
+        <horaire ouverture="00.00" fermeture="00.00"/>
+      </jour>
+    </horaires>
+    <services>
+      <service>Automate CB 24/24</service>
+      <service>Carburant additivé</service>
+      <service>Station de gonflage</service>
+      <service>Bornes électriques</service>
+    </services>
+    <prix nom="Gazole" id="1" maj="2026-11-27 13:33:25" valeur="2.199"/>
+    <prix nom="E10" id="5" maj="2026-11-27 13:33:25" valeur="1.979"/>
+    <prix nom="SP98" id="6" maj="2026-11-27 13:33:25" valeur="2.159"/>
+  </pdv>
+  <pdv id="49800003" latitude="4744900" longitude="-50500" cp="49800" pop="R">
+    <adresse>220 AVENUE MENDES FRANCE</adresse>
+    <ville>Trélazé</ville>
+    <horaires automate-24-24="1">
+      <jour id="1" nom="Lundi" ferme="1">
+        <horaire ouverture="01.00" fermeture="01.00"/>
+      </jour>
+      <jour id="2" nom="Mardi" ferme="1">
+        <horaire ouverture="01.00" fermeture="01.00"/>
+      </jour>
+      <jour id="3" nom="Mercredi" ferme="1">
+        <horaire ouverture="01.00" fermeture="01.00"/>
+      </jour>
+      <jour id="4" nom="Jeudi" ferme="1">
+        <horaire ouverture="01.00" fermeture="01.00"/>
+      </jour>
+      <jour id="5" nom="Vendredi" ferme="1">
+        <horaire ouverture="01.00" fermeture="01.00"/>
+      </jour>
+      <jour id="6" nom="Samedi" ferme="1">
+        <horaire ouverture="01.00" fermeture="01.00"/>
+      </jour>
+      <jour id="7" nom="Dimanche" ferme="1">
+        <horaire ouverture="01.00" fermeture="01.00"/>
+      </jour>
+    </horaires>
+    <services>
+      <service>DAB (Distributeur automatique de billets)</service>
+      <service>Automate CB 24/24</service>
+      <service>Location de véhicule</service>
+      <service>Vente de gaz domestique (Butane, Propane)</service>
+      <service>Lavage automatique</service>
+      <service>Lavage manuel</service>
+    </services>
+    <prix nom="Gazole" id="1" maj="2026-11-28 11:17:23" valeur="1.979"/>
+    <prix nom="E85" id="3" maj="2026-11-28 11:17:23" valeur="0.859"/>
+    <prix nom="E10" id="5" maj="2026-11-28 11:17:23" valeur="1.869"/>
+    <prix nom="SP98" id="6" maj="2026-11-28 11:17:23" valeur="1.979"/>
+  </pdv>
+  <pdv id="75015026" latitude="4883500" longitude="226600" cp="75015" pop="R">
+    <adresse>QUAI D'ISSY LES MOULINEAUX</adresse>
+    <ville>Paris</ville>
+    <horaires automate-24-24="">
+      <jour id="1" nom="Lundi" ferme=""/>
+      <jour id="2" nom="Mardi" ferme=""/>
+      <jour id="3" nom="Mercredi" ferme=""/>
+      <jour id="4" nom="Jeudi" ferme=""/>
+      <jour id="5" nom="Vendredi" ferme=""/>
+      <jour id="6" nom="Samedi" ferme=""/>
+      <jour id="7" nom="Dimanche" ferme=""/>
+    </horaires>
+    <services>
+      <service>Boutique alimentaire</service>
+      <service>Boutique non alimentaire</service>
+      <service>Carburant additivé</service>
+      <service>Lavage automatique</service>
+      <service>Station de gonflage</service>
+      <service>Toilettes publiques</service>
+      <service>Bornes électriques</service>
+      <service>Wifi</service>
+      <service>Piste poids lourds</service>
+    </services>
+    <prix nom="E85" id="3" maj="2026-11-30 00:01:00" valeur="0.954"/>
+    <prix nom="E10" id="5" maj="2026-11-30 00:01:00" valeur="1.977"/>
+    <prix nom="SP98" id="6" maj="2026-11-30 00:01:00" valeur="1.990"/>
+  </pdv>
+  <pdv id="49000014" latitude="4745600" longitude="-57100" cp="49000" pop="R">
+    <adresse>BD CHARLES BARANGE</adresse>
+    <ville>ANGERS</ville>
+    <horaires automate-24-24="">
+      <jour id="1" nom="Lundi" ferme="">
+        <horaire ouverture="06.30" fermeture="21.00"/>
+      </jour>
+      <jour id="2" nom="Mardi" ferme="">
+        <horaire ouverture="06.30" fermeture="21.00"/>
+      </jour>
+      <jour id="3" nom="Mercredi" ferme="">
+        <horaire ouverture="06.30" fermeture="21.00"/>
+      </jour>
+      <jour id="4" nom="Jeudi" ferme="">
+        <horaire ouverture="06.30" fermeture="21.00"/>
+      </jour>
+      <jour id="5" nom="Vendredi" ferme="">
+        <horaire ouverture="06.30" fermeture="21.00"/>
+      </jour>
+      <jour id="6" nom="Samedi" ferme="">
+        <horaire ouverture="07.00" fermeture="21.00"/>
+      </jour>
+      <jour id="7" nom="Dimanche" ferme="">
+        <horaire ouverture="07.00" fermeture="21.00"/>
+      </jour>
+    </horaires>
+    <services>
+      <service>Vente d'additifs carburants</service>
+      <service>Wifi</service>
+      <service>Boutique alimentaire</service>
+      <service>Boutique non alimentaire</service>
+      <service>Carburant additivé</service>
+      <service>Piste poids lourds</service>
+      <service>Restauration à emporter</service>
+      <service>Restauration sur place</service>
+      <service>Station de gonflage</service>
+      <service>Vente de gaz domestique (Butane, Propane)</service>
+      <service>DAB (Distributeur automatique de billets)</service>
+    </services>
+    <prix nom="Gazole" id="1" maj="2026-11-30 00:01:00" valeur="1.923"/>
+    <prix nom="E85" id="3" maj="2026-11-30 00:01:00" valeur="0.889"/>
+  </pdv>
+  <pdv id="75015003" latitude="4883900" longitude="229200" cp="75015" pop="R">
+    <adresse>151 Rue de la Convention</adresse>
+    <ville>Paris</ville>
+    <horaires automate-24-24="">
+      <jour id="1" nom="Lundi" ferme="">
+        <horaire ouverture="00.00" fermeture="00.00"/>
+      </jour>
+      <jour id="2" nom="Mardi" ferme="">
+        <horaire ouverture="00.00" fermeture="00.00"/>
+      </jour>
+      <jour id="3" nom="Mercredi" ferme="">
+        <horaire ouverture="00.00" fermeture="00.00"/>
+      </jour>
+      <jour id="4" nom="Jeudi" ferme="">
+        <horaire ouverture="00.00" fermeture="00.00"/>
+      </jour>
+      <jour id="5" nom="Vendredi" ferme="">
+        <horaire ouverture="00.00" fermeture="00.00"/>
+      </jour>
+      <jour id="6" nom="Samedi" ferme="">
+        <horaire ouverture="00.00" fermeture="00.00"/>
+      </jour>
+      <jour id="7" nom="Dimanche" ferme="">
+        <horaire ouverture="00.00" fermeture="00.00"/>
+      </jour>
+    </horaires>
+    <services>
+      <service>Boutique alimentaire</service>
+      <service>Boutique non alimentaire</service>
+      <service>Carburant additivé</service>
+      <service>Station de gonflage</service>
+      <service>Vente d'additifs carburants</service>
+      <service>Lavage automatique</service>
+    </services>
+    <prix nom="Gazole" id="1" maj="2026-11-27 15:51:23" valeur="2.229"/>
+    <prix nom="E10" id="5" maj="2026-11-27 15:51:23" valeur="1.959"/>
+    <prix nom="SP98" id="6" maj="2026-11-27 15:51:23" valeur="2.119"/>
+  </pdv>
+  <pdv id="49000013" latitude="4745800" longitude="-57300" cp="49000" pop="R">
+    <adresse>BD CH.BARANGE</adresse>
+    <ville>ANGERS</ville>
+    <horaires automate-24-24="1">
+      <jour id="1" nom="Lundi" ferme="">
+        <horaire ouverture="06.30" fermeture="21.00"/>
+      </jour>
+      <jour id="2" nom="Mardi" ferme="">
+        <horaire ouverture="06.30" fermeture="21.00"/>
+      </jour>
+      <jour id="3" nom="Mercredi" ferme="">
+        <horaire ouverture="06.30" fermeture="21.00"/>
+      </jour>
+      <jour id="4" nom="Jeudi" ferme="">
+        <horaire ouverture="06.30" fermeture="21.00"/>
+      </jour>
+      <jour id="5" nom="Vendredi" ferme="">
+        <horaire ouverture="06.30" fermeture="21.00"/>
+      </jour>
+      <jour id="6" nom="Samedi" ferme="">
+        <horaire ouverture="08.00" fermeture="20.00"/>
+      </jour>
+      <jour id="7" nom="Dimanche" ferme="">
+        <horaire ouverture="08.00" fermeture="20.00"/>
+      </jour>
+    </horaires>
+    <services>
+      <service>Vente d'additifs carburants</service>
+      <service>Wifi</service>
+      <service>Boutique alimentaire</service>
+      <service>Boutique non alimentaire</service>
+      <service>Carburant additivé</service>
+      <service>Lavage automatique</service>
+      <service>Piste poids lourds</service>
+      <service>Restauration à emporter</service>
+      <service>Restauration sur place</service>
+      <service>Station de gonflage</service>
+      <service>Vente de gaz domestique (Butane, Propane)</service>
+      <service>Automate CB 24/24</service>
+      <service>Bornes électriques</service>
+    </services>
+    <prix nom="Gazole" id="1" maj="2026-11-30 00:01:00" valeur="1.923"/>
+    <prix nom="GPLc" id="4" maj="2026-11-30 00:01:00" valeur="1.059"/>
+  </pdv>
+  <pdv id="49000011" latitude="4746100" longitude="-61600" cp="49000" pop="R">
+    <adresse>Rue Michel Seurat</adresse>
+    <ville>ANGERS</ville>
+    <horaires automate-24-24="1">
+      <jour id="1" nom="Lundi" ferme="">
+        <horaire ouverture="09.00" fermeture="19.30"/>
+      </jour>
+      <jour id="2" nom="Mardi" ferme="">
+        <horaire ouverture="09.00" fermeture="19.30"/>
+      </jour>
+      <jour id="3" nom="Mercredi" ferme="">
+        <horaire ouverture="09.00" fermeture="19.30"/>
+      </jour>
+      <jour id="4" nom="Jeudi" ferme="">
+        <horaire ouverture="09.00" fermeture="19.30"/>
+      </jour>
+      <jour id="5" nom="Vendredi" ferme="">
+        <horaire ouverture="09.00" fermeture="19.30"/>
+      </jour>
+      <jour id="6" nom="Samedi" ferme="">
+        <horaire ouverture="09.00" fermeture="19.30"/>
+      </jour>
+      <jour id="7" nom="Dimanche" ferme="">
+        <horaire ouverture="09.00" fermeture="12.30"/>
+      </jour>
+    </horaires>
+    <services>
+      <service>DAB (Distributeur automatique de billets)</service>
+      <service>Automate CB 24/24</service>
+      <service>Laverie</service>
+      <service>Station de gonflage</service>
+      <service>Restauration à emporter</service>
+      <service>Restauration sur place</service>
+    </services>
+    <prix nom="Gazole" id="1" maj="2026-11-30 09:36:40" valeur="1.989"/>
+    <prix nom="E85" id="3" maj="2026-11-16 10:16:48" valeur="0.858"/>
+    <prix nom="E10" id="5" maj="2026-11-30 09:36:40" valeur="1.849"/>
+  </pdv>
+  <pdv id="75015034" latitude="4884800" longitude="230300" cp="75015" pop="R">
+    <adresse>11 BOULEVARD GARIBALDI</adresse>
+    <ville>PARIS</ville>
+    <horaires automate-24-24="">
+      <jour id="1" nom="Lundi" ferme="">
+        <horaire ouverture="07.00" fermeture="21.00"/>
+      </jour>
+      <jour id="2" nom="Mardi" ferme="">
+        <horaire ouverture="07.00" fermeture="21.00"/>
+      </jour>
+      <jour id="3" nom="Mercredi" ferme="">
+        <horaire ouverture="07.00" fermeture="21.00"/>
+      </jour>
+      <jour id="4" nom="Jeudi" ferme="">
+        <horaire ouverture="07.00" fermeture="21.00"/>
+      </jour>
+      <jour id="5" nom="Vendredi" ferme="">
+        <horaire ouverture="07.00" fermeture="21.00"/>
+      </jour>
+      <jour id="6" nom="Samedi" ferme="">
+        <horaire ouverture="07.00" fermeture="21.00"/>
+      </jour>
+      <jour id="7" nom="Dimanche" ferme="">
+        <horaire ouverture="07.00" fermeture="21.00"/>
+      </jour>
+    </horaires>
+    <services>
+      <service>Boutique alimentaire</service>
+      <service>Boutique non alimentaire</service>
+      <service>Carburant additivé</service>
+      <service>Lavage automatique</service>
+      <service>Lavage manuel</service>
+      <service>Services réparation / entretien</service>
+      <service>Station de gonflage</service>
+      <service>Toilettes publiques</service>
+      <service>Vente d'additifs carburants</service>
+      <service>Vente de gaz domestique (Butane, Propane)</service>
+    </services>
+    <prix nom="Gazole" id="1" maj="2026-11-27 13:13:37" valeur="2.259"/>
+    <prix nom="SP98" id="6" maj="2026-11-27 13:13:37" valeur="2.159"/>
+  </pdv>
+  <pdv id="49100002" latitude="4748140.5992726" longitude="-57363.141293442" cp="49100" pop="R">
+    <adresse>Boulevard Albert Camus</adresse>
+    <ville>ANGERS</ville>
+    <horaires automate-24-24="">
+      <jour id="1" nom="Lundi" ferme=""/>
+      <jour id="2" nom="Mardi" ferme=""/>
+      <jour id="3" nom="Mercredi" ferme=""/>
+      <jour id="4" nom="Jeudi" ferme=""/>
+      <jour id="5" nom="Vendredi" ferme=""/>
+      <jour id="6" nom="Samedi" ferme=""/>
+      <jour id="7" nom="Dimanche" ferme=""/>
+    </horaires>
+    <services>
+      <service>Vente de pétrole lampant</service>
+      <service>DAB (Distributeur automatique de billets)</service>
+      <service>Station de gonflage</service>
+      <service>Boutique alimentaire</service>
+      <service>Boutique non alimentaire</service>
+      <service>Vente de gaz domestique (Butane, Propane)</service>
+      <service>Lavage automatique</service>
+      <service>Piste poids lourds</service>
+      <service>Toilettes publiques</service>
+      <service>Relais colis</service>
+      <service>Restauration à emporter</service>
+      <service>Restauration sur place</service>
+      <service>Bar</service>
+    </services>
+    <prix nom="Gazole" id="1" maj="2026-11-28 11:52:53" valeur="2.049"/>
+    <prix nom="E85" id="3" maj="2026-11-28 11:52:53" valeur="0.838"/>
+    <prix nom="E10" id="5" maj="2026-11-28 11:52:53" valeur="1.829"/>
+    <prix nom="SP98" id="6" maj="2026-11-28 11:52:53" valeur="1.989"/>
+  </pdv>
+  <pdv id="75015011" latitude="4882800" longitude="227200" cp="75015" pop="R">
+    <adresse>19 BD DES FRERES VOISINS</adresse>
+    <ville>Paris</ville>
+    <horaires automate-24-24="">
+      <jour id="1" nom="Lundi" ferme=""/>
+      <jour id="2" nom="Mardi" ferme=""/>
+      <jour id="3" nom="Mercredi" ferme=""/>
+      <jour id="4" nom="Jeudi" ferme=""/>
+      <jour id="5" nom="Vendredi" ferme=""/>
+      <jour id="6" nom="Samedi" ferme=""/>
+      <jour id="7" nom="Dimanche" ferme=""/>
+    </horaires>
+    <services/>
+    <prix nom="Gazole" id="1" maj="2026-11-28 07:32:00" valeur="2.045"/>
+    <prix nom="E10" id="5" maj="2026-11-28 07:32:00" valeur="1.862"/>
+    <prix nom="SP98" id="6" maj="2026-11-28 07:32:00" valeur="1.962"/>
+  </pdv>
+  <pdv id="49000016" latitude="4746695.6726679" longitude="-52569.644824915" cp="49100" pop="R">
+    <adresse>75 avenue Montaigne</adresse>
+    <ville>Angers</ville>
+    <horaires automate-24-24="1">
+      <jour id="1" nom="Lundi" ferme=""/>
+      <jour id="2" nom="Mardi" ferme=""/>
+      <jour id="3" nom="Mercredi" ferme=""/>
+      <jour id="4" nom="Jeudi" ferme=""/>
+      <jour id="5" nom="Vendredi" ferme=""/>
+      <jour id="6" nom="Samedi" ferme=""/>
+      <jour id="7" nom="Dimanche" ferme=""/>
+    </horaires>
+    <services>
+      <service>Automate CB 24/24</service>
+      <service>Vente de gaz domestique (Butane, Propane)</service>
+      <service>Lavage automatique</service>
+      <service>Station de gonflage</service>
+    </services>
+    <prix nom="Gazole" id="1" maj="2026-11-27 12:14:46" valeur="1.942"/>
+    <prix nom="E85" id="3" maj="2026-11-17 12:07:39" valeur="0.795"/>
+    <prix nom="GPLc" id="4" maj="2026-10-30 09:59:07" valeur="1.088"/>
+    <prix nom="E10" id="5" maj="2026-11-30 10:13:00" valeur="1.849"/>
+    <prix nom="SP98" id="6" maj="2026-11-25 10:05:54" valeur="1.985"/>
+  </pdv>
+  <pdv id="75015036" latitude="4884600" longitude="228000" cp="75015" pop="R">
+    <adresse>21 AVENUE EMILE ZOLA</adresse>
+    <ville>PARIS</ville>
+    <horaires automate-24-24="">
+      <jour id="1" nom="Lundi" ferme="">
+        <horaire ouverture="08.00" fermeture="21.00"/>
+      </jour>
+      <jour id="2" nom="Mardi" ferme="">
+        <horaire ouverture="08.00" fermeture="21.00"/>
+      </jour>
+      <jour id="3" nom="Mercredi" ferme="">
+        <horaire ouverture="08.00" fermeture="21.00"/>
+      </jour>
+      <jour id="4" nom="Jeudi" ferme="">
+        <horaire ouverture="08.00" fermeture="21.00"/>
+      </jour>
+      <jour id="5" nom="Vendredi" ferme="">
+        <horaire ouverture="08.00" fermeture="21.00"/>
+      </jour>
+      <jour id="6" nom="Samedi" ferme="">
+        <horaire ouverture="08.00" fermeture="20.00"/>
+      </jour>
+      <jour id="7" nom="Dimanche" ferme="">
+        <horaire ouverture="08.00" fermeture="20.00"/>
+      </jour>
+    </horaires>
+    <services>
+      <service>Boutique alimentaire</service>
+      <service>Boutique non alimentaire</service>
+      <service>Carburant additivé</service>
+      <service>Lavage automatique</service>
+      <service>Lavage manuel</service>
+      <service>Location de véhicule</service>
+      <service>Relais colis</service>
+      <service>Services réparation / entretien</service>
+      <service>Station de gonflage</service>
+      <service>Toilettes publiques</service>
+      <service>Vente de gaz domestique (Butane, Propane)</service>
+    </services>
+    <prix nom="Gazole" id="1" maj="2026-11-26 22:29:00" valeur="2.259"/>
+    <prix nom="E85" id="3" maj="2026-11-26 22:29:00" valeur="1.025"/>
+    <prix nom="GPLc" id="4" maj="2025-09-04 23:16:00" valeur="0.825"/>
+    <prix nom="E10" id="5" maj="2026-11-26 22:29:00" valeur="2.019"/>
+    <prix nom="SP98" id="6" maj="2026-11-26 22:29:00" valeur="2.159"/>
+  </pdv>
+  <pdv id="49003001" latitude="4748879" longitude="-54391" cp="49100" pop="R">
+    <adresse>3 Boulevard Gaston Ramon</adresse>
+    <ville>ANGERS</ville>
+    <horaires automate-24-24="1">
+      <jour id="1" nom="Lundi" ferme=""/>
+      <jour id="2" nom="Mardi" ferme=""/>
+      <jour id="3" nom="Mercredi" ferme=""/>
+      <jour id="4" nom="Jeudi" ferme=""/>
+      <jour id="5" nom="Vendredi" ferme=""/>
+      <jour id="6" nom="Samedi" ferme=""/>
+      <jour id="7" nom="Dimanche" ferme=""/>
+    </horaires>
+    <services>
+      <service>DAB (Distributeur automatique de billets)</service>
+      <service>Vente de gaz domestique (Butane, Propane)</service>
+      <service>Station de gonflage</service>
+      <service>Piste poids lourds</service>
+      <service>Automate CB 24/24</service>
+      <service>Bar</service>
+      <service>Boutique alimentaire</service>
+      <service>Boutique non alimentaire</service>
+      <service>Location de véhicule</service>
+      <service>Relais colis</service>
+      <service>Restauration à emporter</service>
+      <service>Restauration sur place</service>
+      <service>Toilettes publiques</service>
+      <service>Vente de pétrole lampant</service>
+      <service>Wifi</service>
+    </services>
+    <prix nom="Gazole" id="1" maj="2026-11-27 08:30:22" valeur="1.999"/>
+    <prix nom="GPLc" id="4" maj="2026-10-29 13:14:43" valeur="1.088"/>
+    <prix nom="E10" id="5" maj="2026-11-27 08:30:22" valeur="1.829"/>
+    <prix nom="SP98" id="6" maj="2026-11-27 08:30:22" valeur="1.959"/>
+  </pdv>
+  <pdv id="49000002" latitude="4746760" longitude="-59379" cp="49000" pop="R">
+    <adresse>RUE DU GRAND LAUNAY</adresse>
+    <ville>ANGERS</ville>
+    <services>
+      <service>Vente de gaz domestique (Butane, Propane)</service>
+      <service>Station de gonflage</service>
+    </services>
+    <prix nom="Gazole" id="1" maj="2026-11-28 15:02:00" valeur="1.999"/>
+    <prix nom="SP95" id="2" maj="2026-11-28 15:02:00" valeur="1.852"/>
+    <prix nom="E85" id="3" maj="2026-11-28 15:02:00" valeur="0.838"/>
+    <prix nom="E10" id="5" maj="2026-11-28 15:02:00" valeur="1.829"/>
+    <prix nom="SP98" id="6" maj="2026-11-28 15:02:00" valeur="1.989"/>
+  </pdv>
+</pdv_liste>
