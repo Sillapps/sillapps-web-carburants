@@ -13,11 +13,26 @@ from .sources import NOMS, ORDRE
 BASE = "https://carburants.sillapps.com"
 SITE = "Prix carburants"
 
-# Publicité : un seul endroit à changer le jour où AdSense est activé.
-# Mettre ADS_ENABLED à True, coller le script AdSense dans ADS_HEAD et créer
-# static/ads.txt (voir README).
-ADS_ENABLED = False
-ADS_HEAD = ""
+# Publicité Google AdSense (active depuis le 30/11/2026). Seul endroit à changer.
+# Le consentement RGPD est le message certifié de Google, configuré dans AdSense
+# et chargé par le même script. ads.txt est dans static/.
+ADS_ENABLED = True
+ADS_CLIENT = "ca-pub-9295141541441834"
+ADS_SLOT = "9361932696"
+ADS_HEAD = (
+    '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=%s" '
+    'crossorigin="anonymous"></script>' % ADS_CLIENT
+)
+ADS_BLOC = (
+    '<ins class="adsbygoogle" style="display:block" data-ad-client="%s" data-ad-slot="%s" '
+    'data-ad-format="auto" data-full-width-responsive="true"></ins>'
+    "<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>" % (ADS_CLIENT, ADS_SLOT)
+)
+# Rouvre le message de consentement de Google (lien « Gérer les cookies » du pied de page).
+GERER_COOKIES_JS = (
+    "window.googlefc = window.googlefc || {}; googlefc.callbackQueue = googlefc.callbackQueue || []; "
+    "googlefc.callbackQueue.push(googlefc.showRevocationMessage);"
+)
 
 URL_SOURCE = "https://www.prix-carburants.gouv.fr/rubrique/opendata/"
 URL_LICENCE = "https://www.etalab.gouv.fr/licence-ouverte-open-licence/"
@@ -48,7 +63,8 @@ def carb_label(k, court=False):
 
 
 def ad_slot(nom):
-    return '<div class="ad-slot" data-slot="%s"></div>' % nom
+    contenu = '<p class="pub-mention">Publicité</p>%s' % ADS_BLOC if ADS_ENABLED else ""
+    return '<div class="ad-slot" data-slot="%s">%s</div>' % (nom, contenu)
 
 
 def iso(dt):
@@ -70,7 +86,7 @@ def pied(ctx):
         "<p><strong>Site indépendant, non officiel.</strong> Les prix sont ceux déclarés par les stations.</p>"
         '<p class="source">Source : %s (ministère de l\'Économie, DGCCRF), %s. %s.</p>'
         '<ul class="liens-pied">'
-        "<li>%s</li><li>%s</li><li>%s</li><li>%s</li><li>%s</li>"
+        "<li>%s</li><li>%s</li><li>%s</li>%s<li>%s</li><li>%s</li>"
         "</ul></div></footer>"
     ) % (
         a(URL_SOURCE, "prix-carburants.gouv.fr"),
@@ -79,6 +95,8 @@ def pied(ctx):
         a("/methode/", "Méthode"),
         a("/mentions-legales/", "Mentions légales"),
         a("/confidentialite/", "Confidentialité"),
+        ('<li><button type="button" class="lien-bouton" onclick="%s">Gérer les cookies</button></li>'
+         % GERER_COOKIES_JS) if ADS_ENABLED else "",
         a("mailto:contact@sillapps.com", "contact@sillapps.com"),
         a("https://sillapps.com/", "Un site Sillapps"),
     )
@@ -730,25 +748,39 @@ def page_confidentialite(ctx):
     corps = (
         fil([("Accueil", "/"), ("Confidentialité", "/confidentialite/")])
         + "<h1>Politique de confidentialité</h1><div class=\"texte\">"
-        "<p>Ce site ne dépose aucun cookie, n'utilise aucun traceur ni outil de mesure d'audience, "
-        "et ne collecte aucune donnée personnelle. Il ne charge aucune ressource d'un autre site : "
-        "polices et pages sont servies par le site lui-même.</p>"
-        "<p>La recherche de commune se fait dans votre navigateur. Ce que vous tapez n'est envoyé nulle part.</p>"
+        "<p>Mise à jour le 30/11/2026.</p>"
+        "<h2>Publicité</h2>"
+        "<p>Le site affiche des annonces Google AdSense. Google et ses partenaires peuvent déposer et lire "
+        "des cookies ou des identifiants sur votre appareil pour diffuser les annonces et mesurer leurs résultats. "
+        "Les annonces ne sont personnalisées que si vous l'acceptez dans le message de Google affiché à "
+        "votre première visite.</p>"
+        "<p>Base légale : votre consentement (article 6.1.a du RGPD et article 82 de la loi Informatique et "
+        "Libertés). Vous pouvez retirer ou changer votre choix à tout moment avec le lien « Gérer les cookies » "
+        "en bas de chaque page.</p>"
+        "<p>Pour savoir comment Google utilise ces données : %s.</p>"
+        "<h2>Ce que le site collecte</h2>"
+        "<p>Le site lui-même ne collecte aucune donnée personnelle et n'utilise aucun autre traceur, "
+        "ni outil de mesure d'audience. La recherche de commune se fait dans votre navigateur : "
+        "ce que vous tapez n'est envoyé nulle part.</p>"
         "<p>L'hébergeur, GitHub Pages (GitHub Inc.), enregistre les adresses IP des visiteurs dans ses journaux "
         "techniques, pour la sécurité du service. Voir la %s.</p>"
         "<p>Les liens « carte » ouvrent OpenStreetMap, un site tiers qui a sa propre politique.</p>"
+        "<h2>Contact et réclamation</h2>"
         "<p>Responsable : Maxime Silla Pellicer (Sillapps), %s.</p>"
         "<p>Vous pouvez adresser une réclamation à la CNIL, 3 Place de Fontenoy, TSA 80715, "
         "75334 Paris Cedex 07, %s.</p>"
         "</div>"
     ) % (
+        a("https://policies.google.com/technologies/partner-sites",
+          "policies.google.com/technologies/partner-sites"),
         a("https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement",
           "déclaration de confidentialité de GitHub"),
         a("mailto:contact@sillapps.com", "contact@sillapps.com"),
         a("https://www.cnil.fr/", "www.cnil.fr"),
     )
     return page(ctx, "Confidentialité | Prix carburants",
-                "Aucun cookie, aucun traceur, aucune donnée personnelle collectée.", "/confidentialite/", corps)
+                "Annonces Google AdSense avec consentement, aucune autre donnée collectée par le site.",
+                "/confidentialite/", corps)
 
 
 def page_404(ctx):

@@ -122,15 +122,19 @@ border:1.5px solid currentColor;font:600 11px/1 var(--texte);vertical-align:1px}
 .trait.pointille{border-top-style:dashed;border-top-width:2px}
 .trait.c-gazole{border-color:var(--gazole)}.trait.c-e10{border-color:var(--e10)}.trait.c-sp98{border-color:var(--sp98)}
 .recap{margin-top:14px}
-/* Publicité : réservée, masquée tant que ADS_ENABLED vaut False */
-.ad-slot{display:none;min-height:280px;margin:24px 0}
+/* Publicité : hauteur réservée (pas de décalage), masquée si ADS_ENABLED vaut False */
+.ad-slot{display:none;min-height:310px;margin:36px 0;padding-top:4px;border-top:1px solid var(--ligne)}
 .pubs .ad-slot{display:block}
+@media (max-width:480px){.ad-slot{min-height:calc(100vw + 30px)}}
+.pub-mention{margin:0 0 6px;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--doux)}
 /* Pied */
 .pied{margin-top:48px;padding:22px 0 28px;border-top:2px solid var(--ink);font-size:14px;color:var(--doux)}
 .pied p{margin:0 0 8px;max-width:72ch}
 .pied strong{color:var(--ink)}
 .liens-pied{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:0 20px}
-.liens-pied a{display:inline-block;padding:10px 0}
+.liens-pied a{display:inline-block;padding:12px 0}
+.lien-bouton{font:inherit;color:var(--lien);background:none;border:0;padding:12px 0;margin:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.lien-bouton:focus-visible{outline:2px solid var(--lien);outline-offset:2px}
 @media (max-width:420px){
 .panneau{margin:0 -16px 8px;border-radius:0;padding:12px 16px 6px}
 .panneau td.gros{font-size:26px}

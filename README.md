@@ -2,7 +2,7 @@
 
 Prix des carburants en France par commune et par département, mis à jour toutes les deux heures. Site statique généré par `build.py` (Python 3, bibliothèque standard seulement), publié par GitHub Pages.
 
-Ce que le site fait mieux que les autres sites de prix : pages légères (12 Ko de HTML en moyenne pour une commune, aucun script externe), chaque prix daté, prix de plus de 7 jours exclus des moyennes et des « moins cher », ruptures affichées, historique 30 jours par commune, écart avec la moyenne du département.
+Ce que le site fait mieux que les autres sites de prix : pages légères (12 Ko de HTML en moyenne pour une commune, un seul script externe : celui des annonces Google), chaque prix daté, prix de plus de 7 jours exclus des moyennes et des « moins cher », ruptures affichées, historique 30 jours par commune, écart avec la moyenne du département.
 
 ## Pages
 
@@ -80,19 +80,20 @@ Réglages GitHub à faire une fois (session principale) : dépôt public `Sillap
 - Fichier `/jour/` absent : le jour manque sur les courbes (trou dans la ligne), il sera rattrapé au build suivant tant qu'il a moins de 30 jours.
 - geo.api.gouv.fr en panne : les nouvelles stations attendent le build suivant ; les autres pages ne changent pas.
 
-## Publicité (AdSense, pas encore actif)
+## Publicité (AdSense, actif depuis le 30/11/2026)
 
-Emplacements réservés mais masqués : `<div class="ad-slot" data-slot="...">`, deux par page au plus (après le premier bloc de prix, en bas). À l'activation :
-1. `carburants/rendu.py` : `ADS_ENABLED = True` et le script AdSense dans `ADS_HEAD` (seul endroit à changer, les blocs s'affichent avec une hauteur réservée de 280 px).
-2. Ajouter `static/ads.txt` (ligne fournie par AdSense).
-3. Ajouter une bannière de consentement conforme (TCF v2.2, CMP certifiée Google) : AdSense dépose des cookies.
-4. Réécrire `/confidentialite/` (cookies publicitaires, Google comme destinataire, durée, retrait du consentement) et la phrase « aucun cookie » du même fichier, et le test `test_pubs_masquees`.
-5. Vérifier le poids des pages et le décalage de mise en page sur mobile.
+- Éditeur `ca-pub-9295141541441834`, bloc d'annonces responsive `data-ad-slot="9361932696"`.
+- Réglages dans `carburants/rendu.py`, seul endroit à changer : `ADS_ENABLED`, `ADS_CLIENT`, `ADS_SLOT`, `ADS_HEAD` (le script `adsbygoogle.js`, une fois dans le `<head>` de chaque page) et `ADS_BLOC`. Remettre `ADS_ENABLED = False` masque tout.
+- Emplacements : `<div class="ad-slot" data-slot="...">`, deux par page au plus (après le premier bloc de prix, en bas), avec la mention « Publicité » au-dessus et une hauteur réservée (310 px, largeur de l'écran + 30 px sur mobile, mesurée sur les blocs responsives) pour éviter le décalage. Pas d'emplacement sur la 404 ni sur les pages fixes.
+- `static/ads.txt` : `google.com, pub-9295141541441834, DIRECT, f08c47fec0942fa0`.
+- Consentement : message RGPD certifié de Google, configuré dans AdSense et chargé par le même script. Pas de bandeau maison. Le bouton « Gérer les cookies » du pied de page rouvre ce message (`googlefc.showRevocationMessage`).
+- `/confidentialite/` décrit les cookies de Google, la base légale (consentement) et le retrait du choix.
+- Les tests n'acceptent qu'un seul domaine tiers, `pagead2.googlesyndication.com`, et vérifient `ads.txt` et le bouton « Gérer les cookies ».
 
 ## Maintenance mensuelle (10 minutes)
 
 1. Actions : les derniers runs sont verts, un commit « Données du … » par jour.
-2. Ouvrir l'accueil : date du jour, moyennes plausibles, courbe sans trou.
+2. Ouvrir l'accueil : date du jour, moyennes plausibles, courbe sans trou, annonces affichées.
 3. Ouvrir une grande ville (`/bouches-du-rhone/marseille/`) et une petite commune : prix datés du jour ou de la veille.
 4. `grep -c cp+gps data/stations-communes.csv` : si de nouvelles lignes apparaissent, en vérifier deux ou trois et corriger dans `data/corrections-stations.csv` si besoin.
 5. Search Console : pages exclues ou en erreur.

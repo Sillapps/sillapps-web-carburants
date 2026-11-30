@@ -26,6 +26,7 @@ FIX = os.path.join(RACINE, "tests", "fixtures")
 SITE_COMPLET = os.path.join(RACINE, "_site")
 TIRETS = re.compile("[\u2014\u2013]")
 SM = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+AD_SCRIPT = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9295141541441834"
 
 
 def lire(nom):
@@ -85,9 +86,24 @@ class ReglesPages:
             self.assertLess(os.path.getsize(p), 80 * 1024, p)
             with open(p, encoding="utf-8") as f:
                 html = f.read()
-            self.assertNotRegex(html, r"<script[^>]+src=", p)
+            # Seul domaine tiers autorisé : le script AdSense, une fois dans le <head>.
+            scripts = re.findall(r"<script[^>]+src=\"([^\"]+)\"", html)
+            self.assertEqual(scripts, [AD_SCRIPT], p)
+            self.assertLess(html.index(AD_SCRIPT), html.index("</head>"), p)
+            externes = re.findall(r'<(?:script|link|img|iframe)[^>]+(?:src|href)="(https?://[^"]+)"', html)
+            for u in externes:
+                if not u.startswith(R.BASE + "/"):  # l'URL canonique est la nôtre
+                    self.assertTrue(u.startswith("https://pagead2.googlesyndication.com/"), "%s : %s" % (p, u))
             self.assertNotRegex(html, r'<link[^>]+rel="stylesheet"[^>]+href="https?:', p)
-            self.assertLessEqual(html.count('class="ad-slot"'), 2, p)
+            slots = html.count('class="ad-slot"')
+            self.assertLessEqual(slots, 2, p)
+            self.assertEqual(html.count('<ins class="adsbygoogle"'), slots, p)
+            self.assertEqual(html.count('<p class="pub-mention">Publicité</p>'), slots, p)
+            # Lien « Gérer les cookies » accessible au clavier (vrai bouton) qui rouvre le message de Google.
+            self.assertIn('<button type="button" class="lien-bouton" onclick="window.googlefc = window.googlefc || {}; '
+                          'googlefc.callbackQueue = googlefc.callbackQueue || []; '
+                          'googlefc.callbackQueue.push(googlefc.showRevocationMessage);">Gérer les cookies</button>',
+                          html, p)
             self.assertIn("<title>", html)
             self.assertEqual(html.count("<h1>"), 1, p)
         self.assertLess(os.path.getsize(os.path.join(self.sortie, "style.css")), 20 * 1024)
@@ -107,6 +123,8 @@ class ReglesPages:
             self.assertRegex(chemin, r"^/([a-z0-9-]+/){0,2}$")
         with open(os.path.join(self.sortie, "robots.txt")) as f:
             self.assertIn("Sitemap: %s/sitemap.xml" % R.BASE, f.read())
+        with open(os.path.join(self.sortie, "ads.txt")) as f:
+            self.assertEqual(f.read(), "google.com, pub-9295141541441834, DIRECT, f08c47fec0942fa0\n")
         with open(os.path.join(self.sortie, "CNAME")) as f:
             self.assertEqual(f.read().strip(), "carburants.sillapps.com")
         self.assertTrue(os.path.exists(os.path.join(self.sortie, "404.html")))
@@ -150,12 +168,19 @@ class TestMiniSite(ReglesPages, unittest.TestCase):
         for code, d in m["deps"].items():
             self.assertEqual(os.path.exists(os.path.join(self.sortie, d["slug"])), d["page"], code)
 
-    def test_pubs_masquees(self):
-        self.assertFalse(R.ADS_ENABLED)
+    def test_pubs_actives(self):
+        self.assertTrue(R.ADS_ENABLED)
         with open(os.path.join(self.sortie, "index.html"), encoding="utf-8") as f:
             html = f.read()
-        self.assertNotIn('class="pubs"', html)
-        self.assertNotIn("adsbygoogle", html)
+        self.assertIn('<body class="pubs">', html)
+        self.assertEqual(html.count("adsbygoogle.js"), 1)
+        self.assertIn('data-ad-slot="9361932696"', html)
+        with open(os.path.join(self.sortie, "confidentialite", "index.html"), encoding="utf-8") as f:
+            conf = f.read()
+        self.assertIn("Google AdSense", conf)
+        self.assertIn("https://policies.google.com/technologies/partner-sites", conf)
+        self.assertIn("Gérer les cookies", conf)
+        self.assertNotIn("aucun cookie", conf.lower())
 
     def test_titre_commune(self):
         with open(os.path.join(self.sortie, "maine-et-loire", "angers", "index.html"), encoding="utf-8") as f:
