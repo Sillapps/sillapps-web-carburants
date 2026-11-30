@@ -23,12 +23,12 @@ jobs:
       name: github-pages
       url: ${{ steps.deploiement.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Fichiers /jour/ des 30 derniers jours (déjà extraits), dernier flux
       # instantané valide et référentiel des communes : rien n'est retéléchargé
       # d'un build à l'autre, sauf le nouveau jour.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: .cache
           key: carburants-${{ github.run_id }}
@@ -50,9 +50,9 @@ jobs:
             git push
           fi
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
       - id: deploiement
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
