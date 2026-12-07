@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 15
     environment:
       name: github-pages
-      url: ${{ steps.deploiement.outputs.page_url }}
+      url: ${{ steps.deploiement.outputs.page_url || steps.deploiement_retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
 
@@ -55,4 +55,13 @@ jobs:
           path: _site
 
       - id: deploiement
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+
+      # GitHub Pages refuse parfois un déploiement (« try again later ») : second essai une minute après.
+      - if: steps.deploiement.outcome == 'failure'
+        run: sleep 60
+
+      - id: deploiement_retry
+        if: steps.deploiement.outcome == 'failure'
         uses: actions/deploy-pages@v5
