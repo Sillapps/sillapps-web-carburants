@@ -660,9 +660,11 @@ def page_commune(m, c, ctx):
     else:
         titre = "Prix carburant %s aujourd'hui" % nom
     parts = ["%s dès %s" % (COURT[k], T.euro(c["mini"][k][0]["statuts"][k][1]))
-             for k in ("gazole", "e10", "sp98", "sp95") if k in c["mini"]][:3]
+             for k in ("gazole", "e10", "sp98", "sp95", "e85", "gplc") if k in c["mini"]][:3]
+    # Une commune peut n'avoir de prix récent que pour l'E85 ou le GPLc (Quingey, 07/12/2026).
     desc = "%s %s le %s. %s, prix datés et comparés à la moyenne du département." % (
-        ", ".join(parts), T.a_ville(nom), T.date_courte(ctx["now"]), T.pluriel(n, "station"))
+        ", ".join(parts) or "Prix des carburants", T.a_ville(nom), T.date_courte(ctx["now"]),
+        T.pluriel(n, "station"))
     desc = desc[0].upper() + desc[1:]
     ld = [jsonld_dataset("Prix des carburants %s" % T.a_ville(nom), desc, c["chemin"], nom, ctx,
                          ctx.get("debut_historique")), jsonld_fil(items)]
