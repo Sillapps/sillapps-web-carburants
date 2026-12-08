@@ -36,7 +36,8 @@ DOMAINE = "carburants.sillapps.com"
 AGE_MAX_HEURES = 48
 JOURS_HISTO = 30
 # Date de dernière modification du texte des pages fixes (pour le sitemap).
-PAGES_FIXES_MAJ = "2026-11-30"
+PAGES_FIXES_MAJ = {"/methode/": "2026-12-08", "/pourquoi-les-prix-varient/": "2026-12-08",
+                   "/a-propos/": "2026-12-08", "/mentions-legales/": "2026-11-30", "/confidentialite/": "2026-11-30"}
 
 
 def log(*a):
@@ -214,8 +215,10 @@ def construire(sortie, hors_ligne=False, now_tz=None):
     hist = H.lire_historique(dossier_h)
     mois = set()
     series_communes = {}
+    frais_par_jour = {}
     for j, (prix, _m) in jours_data.items():
         frais = H.prix_frais_du_jour(prix, j)
+        frais_par_jour[j] = frais
         moy = H.moyennes(frais, station_dep)
         if moy and hist.get(j.isoformat()) != moy:
             hist[j.isoformat()] = moy
@@ -234,16 +237,22 @@ def construire(sortie, hors_ligne=False, now_tz=None):
         log("historique : %s mis à jour" % os.path.relpath(p, RACINE))
 
     deps_ref = lire_departements()
-    res = generer_site(sortie, stations, table, communes, deps_ref, hist, series_communes, jours_30, data_maj, now)
+    res = generer_site(sortie, stations, table, communes, deps_ref, hist, series_communes, jours_30, data_maj, now,
+                       frais_par_jour=frais_par_jour)
     res["historique_modifie"] = modifies
     res["duree"] = time.time() - t0
-    log("pages : accueil 1, départements %d, communes %d, fixes 3 (+404). %.1f s" % (
+    log("pages : accueil 1, départements %d, communes %d, fixes 5 (+404). %.1f s" % (
         res["pages_dep"], res["pages_com"], res["duree"]))
     return res
 
 
-def generer_site(sortie, stations, table, communes, deps_ref, hist, series_communes, jours_30, data_maj, now):
-    """Écrit le site complet dans `sortie` à partir des données déjà chargées."""
+def generer_site(sortie, stations, table, communes, deps_ref, hist, series_communes, jours_30, data_maj, now,
+                 frais_par_jour=None):
+    """Écrit le site complet dans `sortie` à partir des données déjà chargées.
+
+    `frais_par_jour` : {date: {station: {carburant: prix}}}, prix frais en fin de journée
+    sur les jours passés (sert aux phrases sur les 30 derniers jours).
+    """
     m = M.construire(stations, table, communes, deps_ref, now)
     with open(os.path.join(STATIC, "style.css"), "rb") as f:
         css_version = hashlib.sha1(f.read()).hexdigest()[:8]
@@ -254,6 +263,7 @@ def generer_site(sortie, stations, table, communes, deps_ref, hist, series_commu
         "historique": hist,
         "jours_30": jours_30,
         "series_communes": series_communes,
+        "frais_par_jour": frais_par_jour or {},
         "css_version": css_version,
         "debut_historique": min((datetime.fromisoformat(d).date() for d in hist), default=None),
     }
@@ -279,11 +289,14 @@ def generer_site(sortie, stations, table, communes, deps_ref, hist, series_commu
         sitemap.append((d["chemin"], lastmod(d["stations"])))
     for c in sorted(pages_com, key=lambda c: c["chemin"]):
         ecrire(sortie, c["chemin"], R.page_commune(m, c, ctx))
-        sitemap.append((c["chemin"], lastmod(c["stations"])))
-    for chemin, fn in (("/methode/", R.page_methode), ("/mentions-legales/", R.page_legale),
+        if c["indexer"]:
+            sitemap.append((c["chemin"], lastmod(c["stations"])))
+    for chemin, fn in (("/methode/", R.page_methode),
+                       ("/pourquoi-les-prix-varient/", lambda ctx: R.page_prix_varient(m, ctx)),
+                       ("/a-propos/", R.page_a_propos), ("/mentions-legales/", R.page_legale),
                        ("/confidentialite/", R.page_confidentialite)):
         ecrire(sortie, chemin, fn(ctx))
-        sitemap.append((chemin, PAGES_FIXES_MAJ))
+        sitemap.append((chemin, PAGES_FIXES_MAJ[chemin]))
     ecrire(sortie, "/404.html", R.page_404(ctx))
 
     recherche = [[c["nom"], c["chemin"], c["dep"]] for c in sorted(pages_com, key=lambda c: (c["nom"], c["dep"]))]

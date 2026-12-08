@@ -8,6 +8,10 @@ from .sources import ORDRE
 
 # Une commune a sa page si au moins ce nombre de stations y affichent un prix frais.
 SEUIL_COMMUNE = 2
+# Une page de commune n'est indexée par les moteurs de recherche que si au moins ce nombre
+# de stations y ont un prix frais pour un même carburant (sinon il n'y a rien à comparer) :
+# elle reste en ligne, en noindex, et sort du sitemap.
+SEUIL_COMPARAISON = 2
 # Un département a sa page s'il a au moins ce nombre de stations avec un prix frais.
 SEUIL_DEPARTEMENT = 5
 # Nombre de stations dans les listes « moins chères » d'un département.
@@ -98,6 +102,7 @@ def construire(stations, table, communes, departements, now):
         com["moy"], com["mini"] = stats(com["stations"])
         com["nb_frais"] = sum(1 for s in com["stations"] if s["frais"])
         com["page"] = com["nb_frais"] >= SEUIL_COMMUNE and m["deps"][com["dep"]]["page"]
+        com["indexer"] = com["page"] and max((len(v) for v in com["mini"].values()), default=0) >= SEUIL_COMPARAISON
         slug = slugifier(com["nom"])
         cle = (com["dep"], slug)
         if cle in slugs_pris:

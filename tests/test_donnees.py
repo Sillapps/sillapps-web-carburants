@@ -5,7 +5,7 @@ import json
 import os
 import tempfile
 import unittest
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 from carburants import communes as CM
 from carburants import historique as H
@@ -189,6 +189,82 @@ class TestRegles(unittest.TestCase):
         m = M.construire(stations, table, communes, deps, now)
         self.assertTrue(m["communes"]["49007"]["page"])
         self.assertFalse(m["communes"]["49353"]["page"])
+
+    def test_seuil_comparaison(self):
+        """Deux stations avec un prix récent, mais pour deux carburants différents : page en noindex."""
+        now = datetime(2026, 11, 30, 12, 0)
+        stations = {str(i): self.station(id=str(i), prix={"gazole": (1.9, datetime(2026, 11, 29))}) for i in range(5)}
+        stations["5"] = self.station(id="5", prix={"gazole": (1.9, datetime(2026, 11, 29))})
+        stations["6"] = self.station(id="6", prix={"e85": (0.9, datetime(2026, 11, 29))})
+        table = {k: ("49007", "cp") for k in stations}
+        table["5"] = table["6"] = ("49353", "cp")
+        communes = {
+            "49007": {"nom": "Angers", "dep": "49", "cps": ["49000"], "lat": 47.47, "lon": -0.55, "pop": 1},
+            "49353": {"nom": "Trélazé", "dep": "49", "cps": ["49800"], "lat": 47.45, "lon": -0.47, "pop": 1},
+        }
+        deps = {"49": {"nom": "Maine-et-Loire", "slug": "maine-et-loire"}}
+        m = M.construire(stations, table, communes, deps, now)
+        self.assertTrue(m["communes"]["49007"]["indexer"])
+        self.assertTrue(m["communes"]["49353"]["page"])
+        self.assertFalse(m["communes"]["49353"]["indexer"])
+
+
+class TestAnalyses(unittest.TestCase):
+    debut = date(2026, 11, 2)  # un lundi
+
+    def jours(self, n=28):
+        return [self.debut + timedelta(days=i) for i in range(n)]
+
+    def test_plus_souvent_moins_chere(self):
+        pj = {j: {"a": 1.90, "b": 1.95 if i % 4 else 1.90} for i, j in enumerate(self.jours())}
+        pj[self.debut]["c"] = 1.80  # un jour, une troisième station passe devant
+        sid, jours, n, egal = H.plus_souvent_moins_chere(pj)
+        self.assertEqual((sid, jours, n, egal), ("a", 27, 28, 6))
+        # Moins de 10 jours avec deux prix : rien à dire.
+        self.assertIsNone(H.plus_souvent_moins_chere({j: {"a": 1.9, "b": 2.0} for j in self.jours(9)}))
+        self.assertIsNone(H.plus_souvent_moins_chere({j: {"a": 1.9} for j in self.jours()}))
+
+    def test_jour_le_moins_cher(self):
+        # Baisse régulière sur 5 semaines, et 1,5 centime de moins chaque samedi.
+        serie = {j: 2.0 - 0.002 * i - (0.015 if j.weekday() == 5 else 0) for i, j in enumerate(self.jours(35))}
+        jour, ecart, semaines = H.jour_le_moins_cher(serie)
+        self.assertEqual(jour, 5)
+        self.assertLess(ecart, -0.01)
+        self.assertEqual(semaines, 4)
+        # Prix plat, ou une seule baisse isolée : rien.
+        self.assertIsNone(H.jour_le_moins_cher({j: 1.9 for j in self.jours()}))
+        serie = {j: 1.9 for j in self.jours()}
+        serie[self.debut + timedelta(days=12)] = 1.85
+        self.assertIsNone(H.jour_le_moins_cher(serie))
+        # Trop peu de jours.
+        self.assertIsNone(H.jour_le_moins_cher({j: v for j, v in list(serie.items())[:14]}))
+
+    def test_moyenne_panel(self):
+        j = self.jours(3)
+        pj = {j[0]: {"a": 1.0, "b": 2.0}, j[1]: {"a": 1.2, "b": 2.0, "c": 0.5}, j[2]: {"a": 1.1, "b": 2.0}}
+        self.assertEqual(H.moyenne_panel(pj, 3), {j[0]: 1.5, j[1]: 1.6, j[2]: 1.55})
+        self.assertEqual(H.moyenne_panel(pj, 4), {})
+
+    def test_phrases(self):
+        d = date(2026, 11, 9)
+        p = T.phrase_tendance("gazole", d, 2.10, 1.98, 2.15, 1.99, "à Angers", "en moyenne dans le département",
+                              "la moyenne d'Angers", "la moyenne du département")
+        self.assertEqual(p, "Depuis le 9 novembre, le gazole a baissé de 12 centimes à Angers, contre 16 centimes "
+                            "en moyenne dans le département. Par rapport à la moyenne du département, la moyenne "
+                            "d'Angers est passée de 5 centimes en dessous à 1 centime en dessous.")
+        p = T.phrase_tendance("e85", date(2026, 11, 1), 0.90, 0.92, 0.90, 0.899, "à Angers", "en France",
+                              "la moyenne d'Angers", "la moyenne nationale")
+        self.assertTrue(p.startswith("Depuis le 1er novembre, l'E85 a augmenté de 2 centimes à Angers, alors qu'il "
+                                     "n'a presque pas bougé en France."), p)
+        p = T.phrase_meme_station("gazole", 29, 29, 0, "1 Rue X", d, True, True)
+        self.assertEqual(p, "Sur les 29 derniers jours, le gazole le moins cher était toujours à la même station : "
+                            "1 Rue X.")
+        p = T.phrase_meme_station("gazole", 20, 25, 3, "1 Rue X", d, False, False)
+        self.assertIn("Sur 25 jours depuis le 9 novembre, la même station a eu le gazole le moins cher 20 jours "
+                      "sur 25 (dont 3 à égalité avec une autre) : 1 Rue X. Aujourd'hui, c'est une autre station.", p)
+        self.assertIn("change souvent", T.phrase_meme_station("e10", 9, 29, 0, "1 Rue X", d, True, False))
+        p = T.phrase_jour_semaine("gazole", 5, -0.008, 3)
+        self.assertIn("le samedi a été le jour le moins cher pour le gazole : les 3 samedis", p)
 
 
 class TestTexte(unittest.TestCase):

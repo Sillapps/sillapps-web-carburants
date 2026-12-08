@@ -6,9 +6,10 @@ from html import escape
 
 from . import texte as T
 from .graphique import courbe
-from .historique import FRAICHEUR_JOURS
-from .modele import SEUIL_COMMUNE, TOP_DEP
-from .sources import NOMS, ORDRE
+from . import historique as H
+from .historique import FRAICHEUR_JOURS, MIN_PRIX_MOYENNE_DEP
+from .modele import SEUIL_COMMUNE, SEUIL_COMPARAISON, SEUIL_DEPARTEMENT, TOP_DEP
+from .sources import BORNES, NOMS, ORDRE
 
 BASE = "https://carburants.sillapps.com"
 SITE = "Prix carburants"
@@ -86,13 +87,15 @@ def pied(ctx):
         "<p><strong>Site indépendant, non officiel.</strong> Les prix sont ceux déclarés par les stations.</p>"
         '<p class="source">Source : %s (ministère de l\'Économie, DGCCRF), %s. %s.</p>'
         '<ul class="liens-pied">'
-        "<li>%s</li><li>%s</li><li>%s</li>%s<li>%s</li><li>%s</li>"
+        "<li>%s</li><li>%s</li><li>%s</li><li>%s</li><li>%s</li>%s<li>%s</li><li>%s</li>"
         "</ul></div></footer>"
     ) % (
         a(URL_SOURCE, "prix-carburants.gouv.fr"),
         a(URL_LICENCE, "Licence Ouverte v2.0"),
         maj_ligne(ctx),
+        a("/a-propos/", "À propos"),
         a("/methode/", "Méthode"),
+        a("/pourquoi-les-prix-varient/", "Pourquoi les prix varient"),
         a("/mentions-legales/", "Mentions légales"),
         a("/confidentialite/", "Confidentialité"),
         ('<li><button type="button" class="lien-bouton" onclick="%s">Gérer les cookies</button></li>'
@@ -351,12 +354,21 @@ def accueil(m, ctx):
         '<h2 id="departements">Tous les départements</h2>'
         '<p class="note">Prix moyen du gazole. Les départements d\'outre-mer ne sont pas dans les données officielles.</p>'
         '<ul class="deps">%s</ul>'
+        "<h2>Comprendre les prix</h2>"
+        '<ul class="texte guides">'
+        "<li>%s : la source officielle, les prix de plus de %d jours, les ruptures et les moyennes.</li>"
+        "<li>%s : les taxes, le pétrole, les marges et les autoroutes.</li>"
+        "<li>%s : qui publie ce site et comment signaler une erreur.</li></ul>"
         "%s"
     ) % (
         maj_ligne(ctx), " ".join(intro), tableau_nat,
         T.pluriel(ctx["nb_pages_communes"], "commune"), SEUIL_COMMUNE,
         ad_slot("accueil-haut"), graphe or "<p>Historique pas encore disponible.</p>",
-        moins, plus, tous, ad_slot("accueil-bas"),
+        moins, plus, tous,
+        a("/methode/", "Comment les prix sont relevés et calculés"), FRAICHEUR_JOURS,
+        a("/pourquoi-les-prix-varient/", "Pourquoi les prix varient"),
+        a("/a-propos/", "À propos"),
+        ad_slot("accueil-bas"),
     ) + SCRIPT_RECHERCHE
 
     desc = "Prix moyen du litre en France aujourd'hui : %s. Prix datés, stations par commune et département." % ", ".join(
@@ -391,6 +403,105 @@ def serie_zone(ctx, zone, moy_live):
     for k in ORDRE:
         series[k].append(moy_live[k][0] if k in moy_live else None)
     return jours, series
+
+
+# ---------------------------------------------------------------- 30 derniers jours
+
+def _debut_tendance(ctx, valeur_lieu, valeur_ref):
+    """Premier des 3 premiers jours de la période où les deux moyennes existent : (jour, lieu, ref)."""
+    for j in ctx["jours_30"][:3]:
+        v0, r0 = valeur_lieu(j.isoformat()), valeur_ref(j.isoformat())
+        if v0 and r0:
+            return j, v0, r0
+    return None
+
+
+def _meme_station(ctx, stations, mini, k, avec_commune, m):
+    """Phrase sur la station la plus souvent la moins chère, ou None."""
+    fpj = ctx["frais_par_jour"]
+    if not fpj or len(mini.get(k, [])) < 2:
+        return None
+    pj = H.par_jour(fpj, [s["id"] for s in stations], k)
+    res = H.plus_souvent_moins_chere(pj)
+    if res is None:
+        return None
+    sid, jours, comparables, egalites = res
+    st = next(s for s in stations if s["id"] == sid)
+    adr = T.adresse_propre(st["adresse"]) or "adresse non renseignée"
+    if avec_commune:
+        adr += " (%s)" % m["communes"][st["insee"]]["nom"]
+    best = mini[k][0]["statuts"][k][1]
+    auj = sid in {s["id"] for s in mini[k] if abs(s["statuts"][k][1] - best) < 0.0005}
+    debut = min(j for j, prix in pj.items() if len(prix) >= 2)
+    return T.phrase_meme_station(k, jours, comparables, egalites, e(adr), debut,
+                                 comparables == len(fpj), auj)
+
+
+def _jour_semaine(ctx, stations, ks):
+    fpj = ctx["frais_par_jour"]
+    for k in ks:
+        serie = H.moyenne_panel(H.par_jour(fpj, [s["id"] for s in stations], k), len(fpj))
+        res = H.jour_le_moins_cher(serie) if serie else None
+        if res:
+            return T.phrase_jour_semaine(k, *res)
+    return None
+
+
+def texte_30_jours_commune(m, c, ctx):
+    """Phrases propres à la commune, tirées de son historique. Liste vide si les données ne disent rien."""
+    d = m["deps"][c["dep"]]
+    h = ctx["historique"]
+    sc = ctx["series_communes"].get(c["insee"], {})
+    nom = c["nom"]
+    phrases = []
+    if len(c["stations"]) < len(d["stations"]):
+        for k in ("gazole", "e10"):
+            if k not in c["moy"] or k not in d["moy"]:
+                continue
+            deb = _debut_tendance(ctx, lambda j: sc.get(j, {}).get(k),
+                                  lambda j: h.get(j, {}).get(d["code"], {}).get(k))
+            if deb:
+                j, v0, r0 = deb
+                phrases.append(T.phrase_tendance(
+                    k, j, v0, c["moy"][k][0], r0, d["moy"][k][0], T.a_ville(nom),
+                    "en moyenne dans le département", "la moyenne " + T.de_ville(nom), "la moyenne du département"))
+    k = next((k for k in ("gazole", "e10", "sp98", "sp95", "e85", "gplc") if len(c["mini"].get(k, [])) >= 2), None)
+    if k:
+        phr = _meme_station(ctx, c["stations"], c["mini"], k, False, m)
+        if phr:
+            phrases.append(phr)
+    phr = _jour_semaine(ctx, c["stations"], ("gazole", "e10"))
+    if phr:
+        phrases.append(phr)
+    return phrases
+
+
+def texte_30_jours_departement(m, d, ctx):
+    h = ctx["historique"]
+    phrases = []
+    for k in ("gazole", "e10"):
+        if k not in d["moy"] or k not in m["nat"]:
+            continue
+        deb = _debut_tendance(ctx, lambda j: h.get(j, {}).get(d["code"], {}).get(k),
+                              lambda j: h.get(j, {}).get("FR", {}).get(k))
+        if deb:
+            j, v0, r0 = deb
+            phrases.append(T.phrase_tendance(
+                k, j, v0, d["moy"][k][0], r0, m["nat"][k][0], "dans le département", "en France",
+                "la moyenne du département", "la moyenne nationale"))
+    k = next((k for k in ("gazole", "e10") if len(d["mini"].get(k, [])) >= 2), None)
+    if k:
+        phr = _meme_station(ctx, d["stations"], d["mini"], k, True, m)
+        if phr:
+            phrases.append(phr)
+    phr = _jour_semaine(ctx, d["stations"], ("gazole", "e10"))
+    if phr:
+        phrases.append(phr)
+    return phrases
+
+
+def bloc_30_jours(phrases):
+    return '<div class="texte bilan">%s</div>' % "".join("<p>%s</p>" % p for p in phrases) if phrases else ""
 
 
 # ---------------------------------------------------------------- département
@@ -470,6 +581,8 @@ def page_departement(m, d, ctx):
          ("c-e10", "SP95-E10, France", sfr["e10"], True)],
         jours, "Prix moyens sur 30 jours, %s et France" % d["nom"])
 
+    bilan = bloc_30_jours(texte_30_jours_departement(m, d, ctx))
+
     # Communes
     rows = []
     for insee in d["communes"]:
@@ -509,7 +622,7 @@ def page_departement(m, d, ctx):
         + '<p class="note">Les %d prix les plus bas par carburant, parmi les prix de moins de %d jours.</p>' % (
             TOP_DEP, FRAICHEUR_JOURS)
         + '<div class="tops">%s</div>' % "".join(blocs)
-        + ("<h2>Évolution sur 30 jours</h2>%s" % graphe if graphe else "")
+        + ("<h2>Évolution sur 30 jours</h2>%s%s" % (bilan, graphe) if graphe or bilan else "")
         + "<h2>Prix par commune</h2>%s" % communes_html
         + ('<h2>Départements voisins</h2><ul class="deps">%s</ul>' % voisins if voisins else "")
         + ad_slot("dep-bas")
@@ -620,6 +733,8 @@ def page_commune(m, c, ctx):
                 "<tbody>%s</tbody></table></div>"
             ) % (T.de_ville(nom), "".join(rows))
 
+    bilan = bloc_30_jours(texte_30_jours_commune(m, c, ctx))
+
     vois = []
     for dist, insee in c.get("voisines", []):
         o = m["communes"][insee]
@@ -645,7 +760,8 @@ def page_commune(m, c, ctx):
           'le moins cher. <span class="ex-ancien">En gris</span> : prix de plus de %d jours, hors moyennes. '
           "Touchez une adresse pour la voir sur une carte.</p>" % FRAICHEUR_JOURS
         + table_stations(stations, m)
-        + ("<h2>Prix sur 30 jours %s</h2>%s%s" % (e(T.a_ville(nom)), graphe, recap) if graphe else "")
+        + ("<h2>Prix sur 30 jours %s</h2>%s%s%s" % (e(T.a_ville(nom)), bilan, graphe, recap)
+           if graphe or bilan else "")
         + voisines
         + '<p class="retour">%s</p>' % a(d["chemin"], "Tous les prix du département %s" % e(nom_code))
         + ad_slot("commune-bas")
@@ -669,52 +785,253 @@ def page_commune(m, c, ctx):
     ld = [jsonld_dataset("Prix des carburants %s" % T.a_ville(nom), desc, c["chemin"], nom, ctx,
                          ctx.get("debut_historique")), jsonld_fil(items)]
     del ks
-    return page(ctx, titre, desc, c["chemin"], corps, ld)
+    # Rien à comparer (un seul prix récent par carburant) : en ligne, mais pas dans les moteurs.
+    return page(ctx, titre, desc, c["chemin"], corps, ld, robots=None if c["indexer"] else "noindex,follow")
 
 
 # ---------------------------------------------------------------- pages fixes
 
+URL_GUIDE_FISCALITE = (
+    "https://www.ecologie.gouv.fr/sites/default/files/documents/"
+    "Guide%202026%20sur%20fiscalit%C3%A9%20des%20%C3%A9nergies.pdf"
+)
+# Accise sur les énergies (ex-TICPE), en euros par litre, France continentale, en vigueur
+# depuis le 1er août 2025. Source : article L. 312-35 du CIBS et « Guide 2026 sur la fiscalité
+# des énergies » du ministère de la Transition écologique (annexe 3). Le guide donne deux
+# montants différents pour le SP95-E10 (67,02 et 67,50 € par hectolitre) : il n'est pas cité.
+ACCISE_LITRE = {"gazole": 0.6075, "sp95": 0.6902, "sp98": 0.6902, "e85": 0.1183}
+TVA = 0.20
+
+
+def _bornes():
+    groupes = [("gazole, SP95, SP95-E10 et SP98", ("gazole", "sp95", "e10", "sp98")), ("E85", ("e85",)),
+               ("GPLc", ("gplc",))]
+    out = []
+    for lib, ks in groupes:
+        lo, hi = BORNES[ks[0]]
+        assert all(BORNES[k] == (lo, hi) for k in ks)
+        out.append("%s entre %s et %s le litre" % (lib, T.euro(lo, 2), T.euro(hi, 2)))
+    return " ; ".join(out)
+
+
 def page_methode(ctx):
+    debut = ctx.get("debut_historique")
     corps = (
         fil([("Accueil", "/"), ("Méthode", "/methode/")])
-        + "<h1>D'où viennent les prix</h1>"
+        + "<h1>Comment les prix sont relevés et calculés</h1>"
         '<div class="texte">'
-        "<p>Chaque station-service en France doit déclarer ses prix sur le site du gouvernement "
-        "%s. Le ministère de l'Économie (DGCCRF) les publie en données ouvertes, sous %s. "
-        "Ce site relit ces données toutes les deux heures, de 6 h à 22 h (7 h à 23 h en été).</p>"
+        "<p>Les prix affichés ici sont ceux que les stations-service déclarent elles-mêmes à l'administration. "
+        "Ce site ne relève aucun prix sur place : il reprend les données publiques, les trie et fait les calculs "
+        "expliqués sur cette page.</p>"
+        "<h2>La source</h2>"
+        "<p>Les stations-service déclarent leurs prix de vente sur le site du gouvernement %s, à chaque changement. "
+        "Le ministère de l'Économie (DGCCRF) publie ces déclarations en données ouvertes, sous %s. "
+        "Deux fichiers servent ici :</p>"
+        "<ul><li>le flux instantané, avec le dernier prix de chaque station et la date à laquelle il a été "
+        "déclaré ;</li>"
+        "<li>le fichier de chaque journée, qui donne les prix en fin de journée et sert à l'historique.</li></ul>"
+        "<p>Le site relit ces données toutes les deux heures, de 6 h à 22 h (7 h à 23 h en été). La date et "
+        "l'heure des données sont écrites en haut et en bas de chaque page. %s</p>"
         "<h2>Prix récents et prix anciens</h2>"
         "<p>Une station peut oublier de mettre son prix à jour. Un prix déclaré il y a plus de %d jours "
         "reste affiché, en gris et avec sa date, mais il ne compte ni dans les moyennes ni dans les "
         "« moins cher ». Le 30/11/2026, les prix du gazole de plus de 7 jours étaient en moyenne 13 centimes "
-        "plus hauts que ceux du jour dans le même département.</p>"
+        "plus hauts que ceux du jour dans le même département. Sept jours couvrent une semaine entière, "
+        "week-end compris, pour les stations qui ne changent leur prix qu'une fois par semaine.</p>"
+        "<h2>Prix écartés</h2>"
+        "<p>Un prix hors de ces limites est une erreur de saisie et il n'est pas affiché : %s.</p>"
         "<h2>Ruptures</h2>"
         "<p>Une station peut signaler qu'un carburant manque. Le tableau affiche alors « Rupture » avec la date "
-        "de début, et le prix n'est pas compté.</p>"
+        "de début, et le prix n'est pas compté. Les ruptures viennent de l'API de data.economie.gouv.fr, qui "
+        "publie les mêmes déclarations.</p>"
+        "<h2>Moyennes</h2>"
+        "<p>La moyenne d'une commune, d'un département ou de la France est la moyenne simple des prix récents "
+        "des stations, sans tenir compte des volumes vendus. Un département n'a de moyenne pour un carburant "
+        "qu'avec au moins %d prix récents. L'historique garde chaque jour la moyenne de chaque département, "
+        "calculée sur les prix en fin de journée.</p>"
+        "<h2>Le moins cher</h2>"
+        "<p>La station la moins chère est celle qui a le prix récent le plus bas. À prix égal, la station qui "
+        "a déclaré son prix le plus récemment passe en premier. La page d'un département donne les %d prix "
+        "les plus bas pour chaque carburant.</p>"
         "<h2>Communes et départements</h2>"
         "<p>Les données ne donnent ni le nom ni l'enseigne des stations : une station est désignée par son adresse. "
         "Chaque station est rattachée à une commune avec son code postal, le nom de la ville déclaré et ses "
         "coordonnées, comparés au référentiel des communes de l'INSEE publié par %s (Licence Ouverte). "
-        "Une commune a sa page quand au moins %d de ses stations ont un prix de moins de %d jours. "
-        "Les autres stations restent visibles sur la page de leur département.</p>"
-        "<h2>Moyennes</h2>"
-        "<p>La moyenne d'une commune, d'un département ou de la France est la moyenne simple des prix récents "
-        "des stations, sans pondération par les volumes vendus. L'historique garde chaque jour la moyenne "
-        "de chaque département, calculée sur les prix en fin de journée.</p>"
+        "Une commune a sa page quand au moins %d de ses stations ont un prix de moins de %d jours, un département "
+        "quand au moins %d stations en ont un. Les autres stations restent visibles sur la page de leur "
+        "département.</p>"
+        "<h2>Les phrases sur les 30 derniers jours</h2>"
+        "<p>Les pages de commune et de département résument le mois écoulé en quelques phrases, recalculées "
+        "à chaque mise à jour à partir des prix en fin de journée :</p>"
+        "<ul><li>l'évolution : la moyenne du premier jour de la période comparée à celle d'aujourd'hui, et la "
+        "même chose pour le département ou pour la France ;</li>"
+        "<li>la station la moins chère : le nombre de jours où chaque station a eu le prix le plus bas, égalités "
+        "comprises, en ne comptant que les jours où au moins deux stations avaient un prix récent ;</li>"
+        "<li>le jour de la semaine : il n'est cité que s'il a été sous la moyenne de sa semaine chaque semaine, "
+        "nettement plus bas que les autres jours, et si un écart pareil sort moins d'une fois sur cent quand "
+        "on mélange les jours au hasard. Seules comptent les stations qui ont eu un prix récent tous les jours. "
+        "Sur la plupart des pages, rien n'est dit : un mois de données suffit rarement à montrer une "
+        "habitude.</li></ul>"
+        "<p>Pour comprendre d'où viennent les écarts de prix, voir %s.</p>"
         "<h2>Erreurs</h2>"
-        "<p>Les prix sont ceux déclarés par les stations. Un prix aberrant (moins de 1 € le litre de gazole, "
-        "par exemple) est écarté. Une erreur sur une page : écrivez à %s.</p>"
+        "<p>Les prix sont ceux déclarés par les stations, et le prix affiché à la pompe fait foi. Pour signaler "
+        "une erreur, voir %s.</p>"
         "</div>"
     ) % (
         a("https://www.prix-carburants.gouv.fr/", "prix-carburants.gouv.fr"),
         a(URL_LICENCE, "Licence Ouverte v2.0"),
+        "L'historique des moyennes commence le %s %d." % (T.date_jour_mois(debut), debut.year) if debut else "",
         FRAICHEUR_JOURS,
+        _bornes(),
+        MIN_PRIX_MOYENNE_DEP,
+        TOP_DEP,
         a("https://geo.api.gouv.fr/", "geo.api.gouv.fr"),
-        SEUIL_COMMUNE, FRAICHEUR_JOURS,
+        SEUIL_COMMUNE, FRAICHEUR_JOURS, SEUIL_DEPARTEMENT,
+        a("/pourquoi-les-prix-varient/", "la page Pourquoi les prix varient"),
+        a("/a-propos/#erreur", "la page À propos"),
+    )
+    return page(ctx, "Comment les prix des carburants sont relevés et calculés | Prix carburants",
+                "Source officielle des prix, règle des prix de plus de %d jours, prix écartés, ruptures, "
+                "calcul des moyennes et des phrases sur 30 jours." % FRAICHEUR_JOURS, "/methode/", corps)
+
+
+def page_prix_varient(m, ctx):
+    nat = m["nat"]
+    taxes = ""
+    g = nat.get("gazole")
+    if g:
+        v = g[0]
+        acc, tva = ACCISE_LITRE["gazole"], v * TVA / (1 + TVA)
+        taxes = (
+            "<p>Avec le prix moyen du gazole aujourd'hui (%s le litre), l'accise (%s) et la TVA (%s) font %s, "
+            "soit %d %% du prix payé.</p>" % (
+                T.euro(v), T.euro(acc, 4), T.euro(tva), T.euro(acc + tva), round(100 * (acc + tva) / v)))
+    aut = ""
+    fr = [s for s in m["stations"] if s["statuts"].get("gazole", ("",))[0] == "frais"]
+    sur = [s["statuts"]["gazole"][1] for s in fr if s["autoroute"]]
+    hors = [s["statuts"]["gazole"][1] for s in fr if not s["autoroute"]]
+    if len(sur) >= 20 and hors:
+        ms, mh = sum(sur) / len(sur), sum(hors) / len(hors)
+        aut = (" Aujourd'hui, le gazole y coûte en moyenne %s le litre, contre %s dans les autres stations, "
+               "soit %s de plus (calcul sur %s d'autoroute avec un prix récent)." % (
+                   T.euro(ms), T.euro(mh), T.centimes(ms - mh), T.pluriel(len(sur), "station")))
+    lignes = "".join(
+        '<tr><th scope="row">%s</th><td>%s</td></tr>' % (lib, val) for lib, val in (
+            ("Gazole", T.euro(ACCISE_LITRE["gazole"], 4) + " le litre"),
+            ("SP95 et SP98", T.euro(ACCISE_LITRE["sp98"], 4) + " le litre"),
+            ("SP95-E10", "un peu moins que le SP95"),
+            ("E85", T.euro(ACCISE_LITRE["e85"], 4) + " le litre"),
+            ("GPLc", "20,71" + T.NBSP + "€ les 100 kg (le GPLc est taxé au poids)"),
+        ))
+    corps = (
+        fil([("Accueil", "/"), ("Pourquoi les prix varient", "/pourquoi-les-prix-varient/")])
+        + "<h1>Pourquoi le prix du carburant change d'une station à l'autre</h1>"
+        '<div class="texte">'
+        "<p>Le prix d'un litre additionne trois choses : le produit lui-même, ce qu'il coûte de l'amener à la "
+        "pompe avec la marge du vendeur, et les taxes. Les taxes pèsent lourd, mais ce sont surtout les deux "
+        "autres parts qui expliquent les écarts entre stations et d'une semaine à l'autre.</p>"
+        "<h2>Ce qui compose le prix</h2>"
+        "<ul><li>Le produit : du pétrole brut, raffiné en gazole ou en essence. Il s'achète en dollars sur les "
+        "marchés mondiaux.</li>"
+        "<li>La logistique et la marge : transport, stockage, frais de la station et bénéfice du "
+        "distributeur.</li>"
+        "<li>Les taxes : l'accise sur les énergies et la TVA.</li></ul>"
+        "<h2>Les taxes : un montant fixe par litre, puis la TVA</h2>"
+        "<p>L'accise sur les énergies (l'ancienne TICPE) est un montant fixe par litre. Elle ne dépend pas du prix "
+        "du pétrole. Montants 2026, en France continentale :</p>"
+        '<div class="defile"><table class="liste"><caption>Accise sur les énergies</caption>'
+        '<thead><tr><th scope="col">Carburant</th><th scope="col">Montant</th></tr></thead>'
+        "<tbody>%s</tbody></table></div>"
+        "<p>La TVA, à 20 %%, s'ajoute ensuite sur le tout, accise comprise. Elle fait donc toujours un sixième du "
+        "prix payé à la pompe. La Corse a ses propres taux.</p>"
+        "%s"
+        "<p>Comme l'accise ne bouge pas avec le pétrole, une baisse de 10 %% du prix du brut fait baisser le prix "
+        "à la pompe de beaucoup moins de 10 %%.</p>"
+        "<h2>Pourquoi deux stations proches n'affichent pas le même prix</h2>"
+        "<ul><li>La concurrence. Là où plusieurs stations se font face, les prix se rapprochent. Une station "
+        "isolée a moins de raisons de baisser les siens.</li>"
+        "<li>Le type de station. Les stations des grandes surfaces vendent souvent le carburant avec une petite "
+        "marge, pour faire venir des clients au magasin. Les données publiques ne donnent pas l'enseigne des "
+        "stations : ce site ne peut donc pas comparer les enseignes.</li>"
+        "<li>Le volume vendu. Une station qui vend peu répartit ses frais (personnel, entretien, cuves) sur "
+        "moins de litres.</li>"
+        "<li>La date de la livraison. Une station fixe son prix selon ce qu'elle a payé sa dernière livraison. "
+        "Deux stations livrées à des jours différents n'ont pas le même coût.</li>"
+        "<li>Les autoroutes. Les stations d'autoroute versent une redevance à la société d'autoroute, restent "
+        "ouvertes jour et nuit et ont peu de concurrence.%s</li></ul>"
+        "<h2>Pourquoi les prix changent d'une semaine à l'autre</h2>"
+        "<ul><li>Le prix du pétrole brut, qui varie chaque jour sur les marchés.</li>"
+        "<li>Le cours du dollar : le pétrole se paie en dollars, un euro plus faible rend le carburant plus "
+        "cher.</li>"
+        "<li>Les marges de raffinage, qui ne suivent pas toujours le brut et ne sont pas les mêmes pour le gazole "
+        "et pour l'essence.</li>"
+        "<li>Le délai : une baisse du brut met du temps à arriver à la pompe, le temps que les stations vendent "
+        "le carburant déjà acheté.</li>"
+        "<li>Les taxes, mais seulement quand la loi change. Le 1er août 2025, les majorations que chaque région "
+        "pouvait ajouter ont été supprimées et remplacées par un tarif unique (hors Corse) de %s le litre "
+        "de gazole.</li></ul>"
+        "<p>Les courbes des pages de département et de commune montrent ces mouvements sur 30 jours. "
+        "La %s explique comment les prix et les moyennes sont calculés.</p>"
+        "<h2>Sources</h2>"
+        "<p>Montants de l'accise : article L. 312-35 du code des impositions sur les biens et services, repris "
+        "dans le %s du ministère de la Transition écologique. Prix du jour : %s (ministère de l'Économie, "
+        "DGCCRF), %s.</p>"
+        "</div>"
+    ) % (
+        lignes, taxes, aut, T.euro(ACCISE_LITRE["gazole"], 4),
+        a("/methode/", "page Méthode"),
+        a(URL_GUIDE_FISCALITE, "Guide 2026 sur la fiscalité des énergies"),
+        a(URL_SOURCE, "prix-carburants.gouv.fr"), a(URL_LICENCE, "Licence Ouverte v2.0"),
+    )
+    return page(ctx, "Pourquoi le prix du carburant varie : taxes, pétrole, marges | Prix carburants",
+                "Ce qui compose le prix d'un litre de gazole ou d'essence, la part des taxes (accise et TVA), "
+                "et pourquoi les prix changent d'une station et d'une semaine à l'autre.",
+                "/pourquoi-les-prix-varient/", corps)
+
+
+def page_a_propos(ctx):
+    debut = ctx.get("debut_historique")
+    corps = (
+        fil([("Accueil", "/"), ("À propos", "/a-propos/")])
+        + "<h1>À propos de ce site</h1>"
+        '<div class="texte">'
+        "<p>Ce site donne le prix des carburants dans chaque commune et chaque département de France "
+        "métropolitaine, avec la date de chaque prix. Il met de côté les prix trop anciens, pour que la station "
+        "« la moins chère » le soit vraiment aujourd'hui.</p>"
+        "<h2>Qui publie ce site</h2>"
+        "<p>Sillapps, nom commercial de Maxime Silla Pellicer, entrepreneur individuel, qui en est l'éditeur. "
+        "Contact : %s. Mentions légales complètes : %s.</p>"
+        "<p>Le site est indépendant. Il n'est ni édité ni validé par l'administration. Il est financé par des "
+        "annonces Google, affichées selon votre choix sur les cookies (voir la %s).</p>"
+        "<h2>Les données</h2>"
+        "<p>Les prix viennent des déclarations des stations-service, publiées par le ministère de l'Économie "
+        "(DGCCRF) sur %s, sous %s. Le rattachement des stations aux communes utilise le référentiel de "
+        "l'INSEE publié par %s (Licence Ouverte). Le détail des calculs est sur la page %s.</p>"
+        "<h2>Mise à jour</h2>"
+        "<p>Les prix sont relus toutes les deux heures, de 6 h à 22 h (7 h à 23 h en été). Chaque page indique "
+        "l'heure des données. Une moyenne par département est ajoutée à l'historique chaque jour%s.</p>"
+        '<h2 id="erreur">Signaler une erreur</h2>'
+        "<p>Écrivez à %s en donnant l'adresse de la page, l'adresse de la station, le prix vu à la pompe, "
+        "et le jour et l'heure.</p>"
+        "<ul><li>Une station rattachée à la mauvaise commune, une adresse mal écrite, un prix aberrant qui "
+        "passe : la correction est faite sur ce site.</li>"
+        "<li>Un prix qui n'est pas le bon à la pompe : c'est la station qui l'a déclaré, et seule elle peut le "
+        "corriger sur prix-carburants.gouv.fr. Le prix de la pompe fait foi.</li></ul>"
+        "</div>"
+    ) % (
+        a("mailto:contact@sillapps.com", "contact@sillapps.com"),
+        a("https://sillapps.com/legal.html", "sillapps.com/legal.html"),
+        a("/confidentialite/", "politique de confidentialité"),
+        a(URL_SOURCE, "prix-carburants.gouv.fr"),
+        a(URL_LICENCE, "Licence Ouverte v2.0"),
+        a("https://geo.api.gouv.fr/", "geo.api.gouv.fr"),
+        a("/methode/", "Méthode"),
+        (", depuis le %s %d" % (T.date_jour_mois(debut), debut.year)) if debut else "",
         a("mailto:contact@sillapps.com", "contact@sillapps.com"),
     )
-    return page(ctx, "D'où viennent les prix des carburants | Prix carburants",
-                "Source des prix, règle des prix anciens (plus de %d jours), ruptures, rattachement des stations "
-                "aux communes et calcul des moyennes." % FRAICHEUR_JOURS, "/methode/", corps)
+    return page(ctx, "À propos | Prix carburants",
+                "Qui publie ce site, d'où viennent les données, quand elles sont mises à jour et comment "
+                "signaler une erreur.", "/a-propos/", corps)
 
 
 def page_legale(ctx):

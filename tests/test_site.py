@@ -79,6 +79,8 @@ class ReglesPages:
             self.assertIn(">Licence Ouverte v2.0</a>", html, p)
             self.assertRegex(html, r"Données mises à jour le \d\d/\d\d/\d{4} à \d+\u00a0h\u00a0\d\d", p)
             self.assertIn("Site indépendant, non officiel.", html, p)
+            self.assertIn('<a href="/a-propos/">À propos</a>', html, p)
+            self.assertIn('<a href="/pourquoi-les-prix-varient/">Pourquoi les prix varient</a>', html, p)
             self.assertIn("Un site Sillapps", html, p)
 
     def test_poids_et_dependances(self):
@@ -121,6 +123,18 @@ class ReglesPages:
             fichier = os.path.join(self.sortie, chemin.lstrip("/"), "index.html")
             self.assertTrue(os.path.exists(fichier), fichier)
             self.assertRegex(chemin, r"^/([a-z0-9-]+/){0,2}$")
+        # Pages fixes, et pages de commune en noindex hors du sitemap (mais en ligne).
+        locs = {u.find(SM + "loc").text[len(R.BASE):] for u in urls}
+        for chemin in ("/", "/methode/", "/pourquoi-les-prix-varient/", "/a-propos/"):
+            self.assertIn(chemin, locs)
+        for p in self.pages():
+            rel = "/" + os.path.relpath(os.path.dirname(p), self.sortie).replace(os.sep, "/") + "/"
+            if rel.endswith("/./"):
+                continue
+            with open(p, encoding="utf-8") as f:
+                noindex = '<meta name="robots" content="noindex' in f.read()
+            if os.path.basename(p) == "index.html":
+                self.assertEqual(rel in locs, not noindex, rel)
         with open(os.path.join(self.sortie, "robots.txt")) as f:
             self.assertIn("Sitemap: %s/sitemap.xml" % R.BASE, f.read())
         with open(os.path.join(self.sortie, "ads.txt")) as f:

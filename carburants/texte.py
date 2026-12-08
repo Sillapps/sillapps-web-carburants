@@ -114,3 +114,91 @@ def nombre(n):
 
 def pluriel(n, mot, mots=None):
     return "%s %s" % (nombre(n), mot if n < 2 else (mots or mot + "s"))
+
+
+# ------------------------------------------------------------ phrases sur les 30 derniers jours
+# Les chiffres viennent de historique.py ; ces fonctions ne font que les mettre en mots.
+
+LE_CARBURANT = {"gazole": "le gazole", "e10": "le SP95-E10", "sp98": "le SP98", "sp95": "le SP95",
+                "e85": "l'E85", "gplc": "le GPLc"}
+# En dessous d'un demi-centime, une variation n'est pas présentée comme une hausse ou une baisse.
+STABLE = 0.005
+
+
+def date_jour_mois(d):
+    """1er novembre, 9 novembre."""
+    return "%s %s" % ("1er" if d.day == 1 else str(d.day), MOIS[d.month - 1])
+
+
+def _sens(d):
+    return 0 if abs(d) < STABLE else (1 if d > 0 else -1)
+
+
+def _variation(d):
+    s = _sens(d)
+    if s == 0:
+        return "n'a presque pas bougé"
+    return "a %s de %s" % ("augmenté" if s > 0 else "baissé", centimes(d))
+
+
+def _position(e, de=False):
+    if abs(e) < 0.0005:
+        return "du même niveau" if de else "au même niveau"
+    return "%s %s" % (centimes(e), "au-dessus" if e > 0 else "en dessous")
+
+
+def phrase_tendance(carb, depuis, avant, maintenant, ref_avant, ref_maintenant, lieu, ref, sujet, ref_nom):
+    """Évolution d'un prix moyen depuis `depuis`, comparée à une moyenne de référence.
+
+    lieu : « à Angers » / « dans le département » ; ref : « en moyenne dans le département » / « en France » ;
+    sujet : « la moyenne d'Angers » / « la moyenne du département » ; ref_nom : « la moyenne du département ».
+    """
+    dl, dr = maintenant - avant, ref_maintenant - ref_avant
+    phr = "Depuis le %s, %s %s %s" % (date_jour_mois(depuis), LE_CARBURANT[carb], _variation(dl), lieu)
+    if _sens(dl) == _sens(dr) and (_sens(dl) == 0 or centimes(dl) == centimes(dr)):
+        phr += ", comme %s." % ref
+    elif _sens(dl) == _sens(dr):
+        phr += ", contre %s %s." % (centimes(dr), ref)
+    else:
+        phr += ", alors qu'il %s %s." % (_variation(dr), ref)
+    e0, e1 = avant - ref_avant, maintenant - ref_maintenant
+    if abs(e1 - e0) >= 0.01:
+        de = _position(e0, de=True)
+        phr += " Par rapport à %s, %s est passée %s à %s." % (
+            ref_nom, sujet, de if de.startswith("du ") else "de " + de, _position(e1))
+    return phr
+
+
+def phrase_meme_station(carb, jours, comparables, egalites, adresse, depuis, tous_les_jours, aujourdhui):
+    """Combien de jours la même station a eu le prix le plus bas.
+
+    tous_les_jours : chaque jour de la période avait au moins deux prix récents ;
+    aujourdhui : cette station a aussi le prix le plus bas aujourd'hui.
+    """
+    if tous_les_jours:
+        periode = "Sur les %d derniers jours" % comparables
+    else:
+        periode = "Sur %d jours depuis le %s" % (comparables, date_jour_mois(depuis))
+    le = LE_CARBURANT[carb]
+    if jours == comparables:
+        phr = "%s, %s le moins cher était toujours à la même station : %s" % (periode, le, adresse)
+        phr += " (certains jours à égalité avec une autre)." if egalites else "."
+        return phr
+    if jours * 2 >= comparables:
+        phr = "%s, la même station a eu %s le moins cher %d jours sur %d" % (periode, le, jours, comparables)
+        if egalites:
+            phr += " (dont %d à égalité avec une autre)" % egalites
+        phr += " : %s." % adresse
+        if not aujourdhui:
+            phr += " Aujourd'hui, c'est une autre station."
+        return phr
+    return ("La station la moins chère change souvent. %s, aucune n'a eu %s le moins cher plus de %d jours sur %d."
+            % (periode, le, jours, comparables))
+
+
+def phrase_jour_semaine(carb, jour, ecart, semaines):
+    """Jour de la semaine où le prix était le plus bas (seulement si historique.jour_le_moins_cher l'a trouvé)."""
+    nom = JOURS[jour]
+    return ("Sur la période, le %s a été le jour le moins cher pour %s : les %d %ss comparés, le prix en fin "
+            "de journée était sous la moyenne de la semaine, de %s en moyenne."
+            % (nom, LE_CARBURANT[carb], semaines, nom, centimes(ecart)))

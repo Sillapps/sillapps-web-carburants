@@ -10,8 +10,13 @@ Ce que le site fait mieux que les autres sites de prix : pages légères (12 Ko 
 |---|---|---|
 | Accueil | `/` | toujours |
 | Département | `/<departement>/` (ex. `/maine-et-loire/`) | au moins 5 stations avec un prix récent (`SEUIL_DEPARTEMENT`) |
-| Commune | `/<departement>/<commune>/` (ex. `/maine-et-loire/angers/`) | au moins 2 stations avec un prix récent (`SEUIL_COMMUNE`) et un département qui a sa page |
-| Méthode, mentions légales, confidentialité | `/methode/`, `/mentions-legales/`, `/confidentialite/` | toujours |
+| Commune | `/<departement>/<commune>/` (ex. `/maine-et-loire/angers/`) | au moins 2 stations avec un prix récent (`SEUIL_COMMUNE`) et un département qui a sa page. En `noindex,follow` et hors sitemap si aucun carburant n'a 2 prix récents (`SEUIL_COMPARAISON`) : rien à comparer |
+| Guides | `/methode/` (comment les prix sont relevés et calculés), `/pourquoi-les-prix-varient/` (taxes, pétrole, marges, autoroutes, avec des chiffres du jour) | toujours |
+| À propos, mentions légales, confidentialité | `/a-propos/`, `/mentions-legales/`, `/confidentialite/` | toujours |
+
+Les guides et l'À propos sont liés depuis l'accueil (« Comprendre les prix ») et le pied de chaque page.
+
+Mesure du 08/12/2026 : 1 670 pages de commune, dont 24 en noindex (deux stations avec un prix récent, mais pas pour le même carburant, comme Moissac). Avec un seuil de 3 stations, environ 950 pages de plus passeraient en noindex.
 
 Au 30/11/2026 : 96 départements (les départements d'outre-mer ne sont pas dans le flux officiel) et environ 1 710 communes (le nombre bouge un peu d'un build à l'autre). Il n'y a pas de page par station (trop mince). Une station d'une commune sans page reste visible sur la page de son département (« 10 moins chères » et tableau « Prix par commune »).
 
@@ -23,6 +28,7 @@ Slugs : nom INSEE sans accents ni ponctuation (`slugifier`). Deux communes homon
 |---|---|---|---|
 | `FRAICHEUR_JOURS` | `carburants/historique.py` | 7 | Au-delà, un prix est affiché en gris avec sa date, hors moyennes et hors « moins cher » |
 | `SEUIL_COMMUNE` | `carburants/modele.py` | 2 | Stations avec un prix récent pour qu'une commune ait sa page |
+| `SEUIL_COMPARAISON` | `carburants/modele.py` | 2 | Prix récents d'un même carburant pour qu'une page de commune soit indexée |
 | `SEUIL_DEPARTEMENT` | `carburants/modele.py` | 5 | Idem pour un département |
 | `MIN_PRIX_MOYENNE_DEP` | `carburants/historique.py` | 3 | Prix récents minimum pour publier la moyenne d'un carburant dans un département |
 | `TOP_DEP` | `carburants/modele.py` | 10 | Stations dans les listes « moins chères » d'un département |
@@ -31,6 +37,16 @@ Slugs : nom INSEE sans accents ni ponctuation (`slugifier`). Deux communes homon
 | `AGE_MAX_HEURES` | `build.py` | 48 | Au-delà, le build échoue |
 
 **Pourquoi 7 jours.** Mesure du 30/11/2026 sur le flux instantané (31 000 prix) : 81 % des prix ont moins de 7 jours. Comparés aux prix de moins de 3 jours du même département, les prix de 3-4 jours sont 1,8 centime plus hauts (gazole), ceux de 5-6 jours 7,4 centimes, ceux de 7 à 13 jours 13 centimes et ceux de plus de 14 jours 21 centimes. Le marché baissait cette semaine-là ; en marché qui monte, l'écart est dans l'autre sens et un prix ancien remonte en tête des « moins cher » (le défaut relevé chez les concurrents). Une partie de l'écart vient aussi des stations rurales chères qui changent rarement leur prix. 7 jours couvre une semaine complète avec un week-end de fermeture. Pour passer à 5 jours : changer `FRAICHEUR_JOURS` (1 561 communes au lieu de 1 714).
+
+### Phrases sur les 30 derniers jours
+
+Les pages de commune et de département ont quelques phrases propres à chaque lieu, sous « Prix sur 30 jours » (calculs dans `carburants/historique.py`, mise en mots dans `carburants/texte.py`, assemblage dans `rendu.py`) :
+
+- évolution du gazole et de l'E10 depuis le premier jour de la période, comparée au département (page de commune) ou à la France (page de département), et l'écart avec cette moyenne au début et aujourd'hui ;
+- combien de jours la même station a eu le prix le plus bas (jours où au moins deux stations avaient un prix récent, égalités comprises, `MEME_STATION_JOURS_MIN` = 10 jours au moins) ;
+- jour de la semaine le moins cher, seulement s'il passe un test de permutation (`JDS_*`). Le calcul porte sur les stations qui ont un prix récent tous les jours. Mesure du 08/12/2026 : 25 communes sur 1 289 pour le gazole, 43 sur 1 137 pour l'E10, aucun département. Sans le test, une commune sur quatre aurait eu une phrase due au hasard.
+
+Une phrase n'est écrite que si les données la permettent ; sinon rien.
 
 ## Sources et licences
 
